@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sustainify · Proof of Concept</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    #root { height: 100%; }
+    body.is-mobile { overflow: auto; }
+    body.is-mobile #root { height: auto; min-height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const MOBILE_MAX = 1100;
+    function check() {
+      const w = window.innerWidth;
+      const isMobile = w < MOBILE_MAX;
+      document.body.classList.toggle('is-mobile', isMobile);
+      document.body.classList.toggle('is-tablet', w >= 640 && w < MOBILE_MAX);
+      document.body.classList.toggle('is-phone', w < 640);
+      document.documentElement.style.overflow = isMobile ? 'auto' : '';
+    }
+    window.addEventListener('resize', check);
+    check();
+    function syncAnim() { document.documentElement.classList.toggle('no-anim', document.hidden); }
+    syncAnim();
+    document.addEventListener('visibilitychange', syncAnim);
+  </script>
+
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>

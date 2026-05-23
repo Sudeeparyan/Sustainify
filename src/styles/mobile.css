@@ -1,0 +1,453 @@
+/* ============================================================
+   Sustainify · Mobile overrides
+   Activated by body.is-mobile (set by index.html fit())
+   Strategy:
+   - Defeat the desktop scaled stage; use real responsive flow
+   - Stack any 2-3 column grids
+   - Hide side rail, show top header + bottom tab nav
+   - Re-size hero type, padding, and chip clutter
+   ============================================================ */
+
+/* ---------- Shell ---------- */
+body.is-mobile {
+  background: var(--bg-ambient);
+}
+
+body.is-mobile #root,
+body.is-mobile .app {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh;
+  display: block !important;
+  overflow: visible !important;
+}
+
+body.is-mobile .rail { display: none !important; }
+
+/* Topbar (in-screen breadcrumb) hidden on mobile; we use the global MobileHeader instead */
+body.is-mobile .topbar { display: none !important; }
+
+/* All screens become block flow with bottom padding for the tab bar */
+body.is-mobile .screen,
+body.is-mobile .main {
+  position: relative !important;
+  inset: auto !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+body.is-mobile .main {
+  padding-top: 56px !important;
+  padding-bottom: 76px !important;
+}
+body.is-mobile .screen {
+  padding: 18px 16px 32px !important;
+  min-height: calc(100vh - 132px);
+}
+
+/* ---------- Mobile header (top app bar) ---------- */
+.m-header {
+  display: none;
+}
+body.is-mobile .m-header {
+  display: flex;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 50;
+  background: var(--bg-translucent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+.m-header .m-brand {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: 0.2px;
+}
+.m-header .m-brand em { font-style: italic; color: var(--eco); }
+.m-header .m-brand .logo {
+  width: 22px; height: 22px; border-radius: 7px;
+  background:
+    radial-gradient(circle at 30% 30%, #9CFFD0 0%, transparent 55%),
+    radial-gradient(circle at 70% 70%, #6FE7E7 0%, transparent 55%),
+    linear-gradient(135deg, #1FB07A, #0e3a2c);
+  box-shadow: 0 0 14px rgba(93, 242, 164, 0.45);
+}
+.m-header .m-step {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+.m-header .m-iconbtn {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+}
+
+/* ---------- Mobile bottom nav ---------- */
+.m-nav { display: none; }
+body.is-mobile .m-nav {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 50;
+  background: var(--bg-translucent-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  gap: 4px;
+}
+.m-nav .m-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border-radius: 10px;
+  color: var(--ink-3);
+  font-size: 10px;
+  font-family: var(--mono);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+  position: relative;
+}
+.m-nav .m-tab svg { width: 18px; height: 18px; }
+.m-nav .m-tab.active {
+  color: var(--eco);
+  background: var(--eco-soft);
+}
+.m-nav .m-tab.active::before {
+  content: "";
+  position: absolute;
+  top: -8px; left: 50%;
+  transform: translateX(-50%);
+  width: 22px; height: 2px;
+  border-radius: 2px;
+  background: var(--eco);
+  box-shadow: 0 0 8px var(--eco);
+}
+.m-nav .m-more-sheet {
+  position: fixed;
+  bottom: 76px; right: 8px; left: 8px;
+  background: var(--bg-translucent-strong);
+  backdrop-filter: blur(28px);
+  border: 1px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 10px;
+  display: grid; gap: 4px;
+  z-index: 60;
+  box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  animation: m-sheet-rise 0.22s ease-out;
+}
+@keyframes m-sheet-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.m-nav .m-more-sheet .m-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.m-nav .m-more-sheet .m-row.active {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.m-nav .m-more-sheet .m-row .num { display: none; }
+.m-nav .m-more-sheet .m-row svg { width: 16px; height: 16px; }
+
+/* ---------- Cross-cutting grid → stack ---------- */
+body.is-mobile .screen [style*="grid-template-columns"],
+body.is-mobile .screen [style*="gridTemplateColumns"] {
+  grid-template-columns: 1fr !important;
+}
+
+/* Padding nuke on inline screens — many use 32-40px desktop padding */
+body.is-mobile .screen[style*="padding"] {
+  padding: 18px 16px 32px !important;
+}
+
+/* Display / heading sizes */
+body.is-mobile .display {
+  font-size: 36px !important;
+  line-height: 1.05 !important;
+}
+body.is-mobile .h2 { font-size: 22px !important; }
+body.is-mobile .display br { display: none; }
+
+/* Hero stat float chips — hide on mobile (too cluttered) */
+body.is-mobile [data-floating-stat] { display: none !important; }
+
+/* ---------- Landing ---------- */
+body.is-mobile .landing-hero {
+  min-height: auto !important;
+  padding: 12px 4px 28px !important;
+  display: block !important;
+}
+body.is-mobile .landing-hero > div { width: 100%; }
+body.is-mobile .landing-orb-wrap {
+  height: 260px !important;
+  margin: 18px 0 0 !important;
+}
+body.is-mobile .suzi {
+  width: 180px !important;
+  height: 180px !important;
+}
+body.is-mobile .suzi-core {
+  width: 100px !important;
+  height: 100px !important;
+}
+body.is-mobile .suzi-r1 { width: 130px !important; height: 130px !important; }
+body.is-mobile .suzi-r2 { width: 170px !important; height: 170px !important; }
+body.is-mobile .suzi-r3 { width: 210px !important; height: 210px !important; }
+
+/* Eircode input row */
+body.is-mobile .eircode-row {
+  flex-wrap: wrap;
+  padding: 6px 6px 6px 12px !important;
+}
+body.is-mobile .eircode-row .kbd { display: none; }
+body.is-mobile .eircode-row input {
+  min-width: 0;
+  width: 100% !important;
+  padding: 14px 0 !important;
+}
+body.is-mobile .eircode-row .btn {
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+/* trust row -> stack */
+body.is-mobile .landing-trust {
+  flex-direction: column !important;
+  gap: 8px !important;
+  align-items: flex-start !important;
+}
+
+/* ---------- Eircode screen ---------- */
+body.is-mobile .map-wrap { height: 280px !important; }
+
+/* ---------- Consent ---------- */
+body.is-mobile .toggle { transform: scale(0.95); }
+
+/* ---------- Twin 3D ---------- */
+/* The 3D scene is fullscreen-absolute on desktop. On mobile, surface the
+   scenarios panel + ROI panel as the primary surface, and keep a slim 3D
+   preview header. */
+body.is-mobile .twin-mobile-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(93,242,164,0.10), rgba(111,231,231,0.05));
+  border: 1px solid rgba(93,242,164,0.18);
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+body.is-mobile .twin-mobile-banner svg {
+  width: 18px; height: 18px; color: var(--eco); flex-shrink: 0;
+}
+body.is-mobile .twin-3d-host {
+  position: relative !important;
+  height: 280px !important;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+body.is-mobile .twin-side-panel {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  margin-top: 14px;
+}
+
+/* ---------- Dashboard ---------- */
+body.is-mobile .metric { padding: 16px !important; }
+body.is-mobile .metric .val { font-size: 34px !important; }
+body.is-mobile .metric .label { font-size: 11px !important; }
+
+/* Nudge cards: become horizontal scroll snap */
+body.is-mobile .nudge-row {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: 86% !important;
+  grid-template-columns: none !important;
+  overflow-x: auto !important;
+  scroll-snap-type: x mandatory;
+  margin: 0 -16px;
+  padding: 4px 16px 12px;
+  gap: 12px !important;
+}
+body.is-mobile .nudge-row > * { scroll-snap-align: start; }
+
+/* ---------- Recommendations buckets become accordion-style ---------- */
+body.is-mobile .recs-grid {
+  grid-template-columns: 1fr !important;
+  gap: 18px !important;
+}
+
+/* ---------- Resilience ---------- */
+body.is-mobile .resilience-flow {
+  height: 320px !important;
+  padding: 12px !important;
+}
+body.is-mobile .resilience-flow svg { font-size: 10px; }
+
+/* ---------- Partner ---------- */
+body.is-mobile .partner-kpis {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+/* Floating actions row on screens (back/next) */
+body.is-mobile .topbar-right { display: none !important; }
+
+/* ---------- Tweaks panel: kicked above bottom nav ---------- */
+body.is-mobile .twk-panel {
+  bottom: 84px !important;
+  right: 10px !important;
+  left: 10px !important;
+  width: auto !important;
+  max-height: calc(100vh - 180px) !important;
+}
+
+/* ---------- Hotspot labels (3D twin) — make tappable + visible ---------- */
+body.is-mobile .hotspot .label { font-size: 10.5px; padding: 4px 8px; }
+
+/* ---------- Skin: smaller hero margins ---------- */
+body.is-mobile .eyebrow { font-size: 10px; letter-spacing: 1.4px; }
+body.is-mobile .section-title h3 { font-size: 18px; }
+
+/* ---------- Improvements screen mobile ---------- */
+body.is-mobile .imp-hero {
+  padding: 28px 4px 16px !important;
+  text-align: left;
+}
+body.is-mobile .imp-grid {
+  grid-template-columns: 1fr !important;
+}
+body.is-mobile .imp-stats {
+  grid-template-columns: 1fr 1fr !important;
+}
+
+/* ============================================================
+   TABLET  (640 px – 1099 px, inside body.is-mobile)
+   Two-column grids, wider padding, bigger type, restored hero
+   ============================================================ */
+@media (min-width: 640px) {
+
+  /* Wider screen padding */
+  body.is-mobile .screen,
+  body.is-mobile .screen[style*="padding"] {
+    padding: 24px 32px 44px !important;
+  }
+
+  /* Two-column grids — overrides the phone 1fr default.
+     Must come AFTER base rules so cascade wins at equal specificity. */
+  body.is-mobile .screen [style*="grid-template-columns"],
+  body.is-mobile .screen [style*="gridTemplateColumns"] {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Heading sizes */
+  body.is-mobile .display         { font-size: 44px !important; line-height: 1.05 !important; }
+  body.is-mobile .display br      { display: inline !important; }
+  body.is-mobile .h2              { font-size: 26px !important; }
+
+  /* ---- Landing hero: restore 2-col grid ---- */
+  body.is-mobile .landing-hero {
+    display: grid !important;
+    min-height: 100vh !important;
+    padding: 48px 40px !important;
+    gap: 32px !important;
+  }
+  body.is-mobile .landing-hero > div    { width: auto; }
+  body.is-mobile .landing-orb-wrap {
+    height: 440px !important;
+    margin: 0 !important;
+  }
+  body.is-mobile [data-floating-stat]   { display: block !important; }
+
+  /* Eircode input row: keep single line */
+  body.is-mobile .eircode-row           { flex-wrap: nowrap !important; padding: 8px 8px 8px 16px !important; }
+  body.is-mobile .eircode-row .kbd      { display: inline-flex; }
+  body.is-mobile .eircode-row input     { width: auto !important; padding: 12px 0 !important; }
+  body.is-mobile .eircode-row .btn      { width: auto !important; justify-content: flex-start !important; margin-top: 0 !important; }
+
+  /* Trust row: restore inline */
+  body.is-mobile .landing-trust {
+    flex-direction: row !important;
+    gap: 18px !important;
+    align-items: center !important;
+  }
+
+  /* Suzi orb — larger on tablet */
+  body.is-mobile .suzi      { width: 200px !important; height: 200px !important; }
+  body.is-mobile .suzi-core { width: 110px !important; height: 110px !important; }
+  body.is-mobile .suzi-r1   { width: 148px !important; height: 148px !important; }
+  body.is-mobile .suzi-r2   { width: 188px !important; height: 188px !important; }
+  body.is-mobile .suzi-r3   { width: 228px !important; height: 228px !important; }
+
+  /* ---- Map ---- */
+  body.is-mobile .map-wrap { height: 360px !important; }
+
+  /* ---- Dashboard metrics ---- */
+  body.is-mobile .metric        { padding: 18px !important; }
+  body.is-mobile .metric .val   { font-size: 36px !important; }
+  body.is-mobile .metric .label { font-size: 12px !important; }
+
+  /* Nudge cards: show ~1.5 cards hinting scroll */
+  body.is-mobile .nudge-row { grid-auto-columns: 58% !important; }
+
+  /* ---- 3D twin ---- */
+  body.is-mobile .twin-3d-host  { height: 360px !important; }
+  body.is-mobile .twin-side-panel { margin-top: 18px; }
+
+  /* ---- Resilience ---- */
+  body.is-mobile .resilience-flow { height: 400px !important; }
+
+  /* ---- Partner: restore 4-col KPI row ---- */
+  body.is-mobile .partner-kpis { grid-template-columns: repeat(4, 1fr) !important; }
+
+  /* ---- Improvements screen ---- */
+  body.is-mobile .imp-hero  { padding: 36px 0 20px !important; }
+  body.is-mobile .imp-grid  { grid-template-columns: 1fr 1fr !important; }
+  body.is-mobile .imp-stats { grid-template-columns: repeat(4, 1fr) !important; }
+
+  /* ---- Tweaks panel: right-docked ---- */
+  body.is-mobile .twk-panel { left: auto !important; width: 300px !important; }
+
+  /* ---- Theme toggle: shift left of mobile search button ---- */
+  body.is-mobile .theme-toggle { top: 10px !important; right: 58px !important; }
+}
+
+/* ============================================================
+   PHONE  (< 640 px) — reinforce single-column, compact theme toggle
+   ============================================================ */
+@media (max-width: 639px) {
+  body.is-mobile .screen [style*="grid-template-columns"],
+  body.is-mobile .screen [style*="gridTemplateColumns"] {
+    grid-template-columns: 1fr !important;
+  }
+  body.is-mobile .theme-toggle {
+    top: 10px !important;
+    right: 58px !important;
+    width: 52px !important;
+    height: 28px !important;
+  }
+}
