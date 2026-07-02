@@ -1,0 +1,243 @@
+/* ============================================================================
+   Suzi Collective — simulation overlay styling.
+   All overlay text sits on the always-dark 3-D scene, so colours are light
+   regardless of the app theme.
+============================================================================ */
+
+.app-sim { position: fixed; inset: 0; }
+
+.sim-root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #080D1A;
+}
+
+/* ---- vignette + letterbox ------------------------------------------------ */
+.sim-vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: radial-gradient(ellipse 78% 68% at 50% 42%, transparent 42%, rgba(0,0,0,0.58) 100%);
+}
+.sim-bar {
+  position: absolute; left: 0; right: 0; pointer-events: none; z-index: 2;
+  transition: opacity 0.4s;
+}
+.sim-bar.top    { top: 0;    height: 90px;  background: linear-gradient(180deg, rgba(0,0,0,0.55), transparent); }
+.sim-bar.bottom { bottom: 0; height: 130px; background: linear-gradient(0deg, rgba(0,0,0,0.62), transparent); }
+
+/* ---- brand chip ---------------------------------------------------------- */
+.sim-brand {
+  position: absolute; top: 22px; left: 28px; z-index: 6;
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: -0.02em;
+  color: rgba(255,255,255,0.94); text-shadow: 0 2px 18px rgba(0,0,0,0.5);
+}
+.sim-brand em { font-style: normal; font-weight: 700; color: var(--eco); }
+.sim-brand-dot {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: radial-gradient(circle at 30% 30%, #8FF6E6 0%, transparent 55%),
+              radial-gradient(circle at 70% 70%, #4D9EFF 0%, transparent 55%),
+              linear-gradient(135deg, #14B8A6, #131a3a);
+  box-shadow: 0 0 18px rgba(45,225,198,0.5);
+}
+
+/* ---- intro title (act 1) ------------------------------------------------- */
+.sim-title {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%);
+  width: min(760px, 80vw); text-align: center; z-index: 5;
+  transition: opacity 0.7s ease;
+}
+.sim-title-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--eco); margin-bottom: 18px;
+}
+.glow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--eco); box-shadow: 0 0 10px var(--eco); }
+.sim-title-h1 {
+  margin: 0; font-family: var(--serif); font-weight: 800;
+  font-size: clamp(34px, 5vw, 62px); line-height: 1.04; letter-spacing: -0.03em;
+  color: #fff; text-shadow: 0 4px 40px rgba(0,0,0,0.6);
+}
+.sim-title-h1 em { font-style: normal; font-weight: 800; color: var(--eco); }
+.sim-title-sub {
+  margin: 20px auto 0; max-width: 540px; font-size: 15px; line-height: 1.6;
+  color: rgba(255,255,255,0.72); text-shadow: 0 2px 18px rgba(0,0,0,0.5);
+}
+
+/* ---- act rail (left) ----------------------------------------------------- */
+.sim-actrail {
+  position: absolute; top: 50%; left: 28px; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 20px; z-index: 6;
+}
+.sim-act { display: flex; align-items: center; gap: 12px; cursor: pointer; transition: opacity 0.3s; }
+.sim-act-dot { border-radius: 50%; flex-shrink: 0; transition: all 0.35s cubic-bezier(.65,.05,.36,1); }
+.sim-act-label {
+  font-family: var(--mono); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase;
+  white-space: nowrap; transition: color 0.3s;
+}
+
+/* ---- narrative card (right) ---------------------------------------------- */
+.sim-card-host { position: absolute; top: 26px; right: 28px; width: 416px; max-width: 42vw; z-index: 6; }
+.sim-card {
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(16,22,43,0.92), rgba(10,14,28,0.96));
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.sim-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.sim-card-count { font-family: var(--mono); font-size: 10.5px; color: rgba(255,255,255,0.4); }
+.sim-card-title {
+  margin: 0; font-family: var(--serif); font-weight: 700; font-size: 25px;
+  line-height: 1.12; letter-spacing: -0.025em; color: #fff;
+}
+.sim-card-body { margin: 12px 0 0; font-size: 13.5px; line-height: 1.62; color: rgba(255,255,255,0.78); }
+.sim-card-metric {
+  margin-top: 18px; padding: 12px 16px; border-radius: 12px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.09);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sim-metric-k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+.sim-metric-v { font-family: var(--serif); font-weight: 700; font-size: 22px; }
+.sim-card-suzi {
+  margin-top: 14px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px;
+  background: rgba(45,225,198,0.09); border: 1px solid rgba(45,225,198,0.22); border-radius: 12px;
+}
+.sim-suzi-who { font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--eco); margin-bottom: 3px; }
+.sim-suzi-msg { font-size: 12.5px; line-height: 1.5; color: rgba(255,255,255,0.82); }
+
+/* ---- HUD strip (bottom-left) --------------------------------------------- */
+.sim-hud { position: absolute; bottom: 96px; left: 28px; display: flex; gap: 8px; z-index: 6; flex-wrap: wrap; max-width: 46vw; }
+.sim-hudtile {
+  padding: 8px 12px; border-radius: 9px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.1); min-width: 92px;
+}
+.sim-hud-k { font-family: var(--mono); font-size: 9px; letter-spacing: 1.1px; text-transform: uppercase; color: rgba(255,255,255,0.38); }
+.sim-hud-v { font-family: var(--mono); font-size: 13px; color: var(--eco); margin-top: 3px; font-weight: 500; }
+
+/* ---- VPP flow legend ----------------------------------------------------- */
+.sim-legend {
+  position: absolute; bottom: 96px; right: 28px; z-index: 6;
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(0,0,0,0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255,255,255,0.1);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.sim-legend-row { display: flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.8); }
+.sim-legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ---- home BER labels (positioned imperatively) --------------------------- */
+.sim-labels { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.sim-label {
+  position: absolute; top: 0; left: 0; opacity: 0; will-change: transform, opacity;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 7px; border-radius: 999px;
+  background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: opacity 0.3s;
+}
+.sim-label-no { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.72); }
+.sim-label-ber {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  padding: 1px 5px; border-radius: 999px; border: 1px solid; background: rgba(0,0,0,0.3);
+}
+.sim-label-flag { font-size: 10px; filter: drop-shadow(0 0 4px rgba(255,139,116,0.8)); }
+
+/* ---- presenter bar (bottom-center) --------------------------------------- */
+.sim-presenter {
+  position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: 999px;
+  background: rgba(6,14,11,0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.12);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+}
+.sim-pbtn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 500; font-family: var(--sans);
+  color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+  transition: background 0.16s, color 0.16s, border-color 0.16s, transform 0.12s;
+}
+.sim-pbtn:hover:not(:disabled) { background: rgba(255,255,255,0.12); border-color: rgba(45,225,198,0.5); }
+.sim-pbtn:active:not(:disabled) { transform: translateY(1px); }
+.sim-pbtn:disabled { opacity: 0.35; cursor: default; }
+.sim-pbtn.primary { background: var(--eco); color: #04211C; border-color: transparent; font-weight: 600; box-shadow: 0 4px 18px rgba(45,225,198,0.35); }
+.sim-pbtn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.sim-pbtn.ghost { padding: 8px 12px; font-size: 12px; background: transparent; }
+.sim-pbtn.ghost.active { background: rgba(45,225,198,0.16); border-color: var(--eco); color: var(--eco); }
+.sim-pdivider { width: 1px; height: 22px; background: rgba(255,255,255,0.14); margin: 0 2px; }
+.sim-pdots { display: inline-flex; gap: 6px; align-items: center; padding: 0 4px; }
+.sim-pdot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.3s; }
+.sim-pdot.done { background: var(--eco-deep); }
+.sim-pdot.on { background: var(--eco); box-shadow: 0 0 10px var(--eco); width: 20px; border-radius: 4px; }
+.sim-phint { font-family: var(--mono); font-size: 10px; letter-spacing: 0.6px; color: rgba(255,255,255,0.4); padding-right: 6px; white-space: nowrap; }
+
+/* ---- responsive: keep the demo usable on a laptop ------------------------ */
+@media (max-width: 1180px) {
+  .sim-card-host { width: 340px; }
+  .sim-title-sub { display: none; }
+  .sim-phint { display: none; }
+}
+@media (max-width: 860px) {
+  .sim-actrail { display: none; }
+  .sim-card-host { top: auto; bottom: 150px; right: 12px; left: 12px; width: auto; max-width: none; }
+  .sim-hud { bottom: 210px; max-width: none; }
+  .sim-legend { bottom: 210px; }
+}
+
+/* ====================================================================
+   AGENTIC AI ENGINE — top-center, streams Suzi's live reasoning + tools
+==================================================================== */
+.sim-ai {
+  position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 7;
+  width: min(560px, 46vw);
+  padding: 11px 16px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(22,20,46,0.9), rgba(12,13,28,0.92));
+  border: 1px solid rgba(167,139,250,0.32);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.45), 0 0 30px rgba(167,139,250,0.14);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+.sim-ai-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sim-ai-orb { flex-shrink: 0; }
+.sim-ai-title { font-family: var(--mono); font-size: 11px; letter-spacing: 1.4px; color: rgba(255,255,255,0.9); }
+.sim-ai-title em { color: var(--violet); font-style: normal; font-weight: 700; }
+.sim-ai-live {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--eco);
+}
+.sim-ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--eco); box-shadow: 0 0 8px var(--eco); animation: ai-pulse 1.4s ease-in-out infinite; }
+@keyframes ai-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+.sim-ai-tools { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.sim-ai-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.3);
+  font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.82);
+}
+.sim-ai-chip b { color: var(--violet); font-weight: 700; }
+.sim-ai-arrow { color: rgba(255,255,255,0.38); }
+.sim-ai-reason { margin-top: 9px; font-family: var(--mono); font-size: 11.5px; line-height: 1.5; color: rgba(200,214,240,0.92); min-height: 17px; }
+.sim-ai-caret { color: var(--violet); margin-right: 6px; font-weight: 700; }
+.sim-ai-cursor { display: inline-block; width: 7px; height: 12px; background: var(--eco); margin-left: 3px; vertical-align: -1px; animation: blink 1s step-end infinite; }
+
+/* ====================================================================
+   UN SDG BADGES — inside the narrative card
+==================================================================== */
+.sim-sdg { margin-top: 15px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+.sim-sdg-label { font-family: var(--mono); font-size: 9.5px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(255,255,255,0.45); }
+.sim-sdg-tiles { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.sim-sdg-tile {
+  width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center;
+  font-family: var(--serif); font-weight: 700; font-size: 14px; color: #fff;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.22);
+  cursor: default; transition: transform 0.16s;
+}
+.sim-sdg-tile:hover { transform: translateY(-2px) scale(1.07); }
+
+/* Keep the AI bar from colliding with the narrative card on smaller laptops */
+@media (max-width: 1240px) { .sim-ai-tools { display: none; } .sim-ai { width: min(460px, 44vw); } }
+@media (max-width: 1080px) { .sim-ai { display: none; } }

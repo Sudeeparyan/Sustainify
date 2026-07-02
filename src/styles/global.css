@@ -3,26 +3,27 @@
    :root[data-theme="dark"]. Light theme overrides at the end of this block. */
 
 :root, :root[data-theme="dark"] {
-  /* Backgrounds */
-  --bg: #07100d;
-  /* Cinematic overlay (3D twin scene — always dark backdrop) */
-  --cinematic-card-bg: linear-gradient(135deg, rgba(13,22,19,0.88), rgba(8,14,12,0.94));
+  /* Backgrounds — Aurora (deep indigo, climate-tech) */
+  --bg: #0A0F1E;
+  /* Cinematic overlay (3D scene — always dark backdrop) */
+  --cinematic-card-bg: linear-gradient(135deg, rgba(16,22,43,0.9), rgba(10,14,28,0.95));
   --cinematic-card-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
-  --cinematic-text: #ECF4EF;
-  --cinematic-text-dim: #B7C7C1;
-  --cinematic-text-muted: rgba(123,140,134,0.85);
-  --cinematic-text-faint: rgba(78,92,88,0.75);
+  --cinematic-text: #E8EEF9;
+  --cinematic-text-dim: #AEB9CE;
+  --cinematic-text-muted: rgba(130,142,168,0.85);
+  --cinematic-text-faint: rgba(90,100,124,0.75);
   /* Star rating */
   --star-empty: rgba(255,255,255,0.14);
-  /* Eco glow for active dots/rings */
-  --eco-glow: rgba(93,242,164,0.50);
-  --bg-1: #0b1714;
-  --bg-2: #11201c;
-  --bg-translucent: rgba(7, 16, 13, 0.6);
-  --bg-translucent-strong: rgba(7, 16, 13, 0.92);
+  /* Accent glow for active dots/rings */
+  --eco-glow: rgba(45,225,198,0.50);
+  --bg-1: #10162B;
+  --bg-2: #161D38;
+  --bg-translucent: rgba(10, 15, 30, 0.6);
+  --bg-translucent-strong: rgba(10, 15, 30, 0.92);
   --bg-ambient:
-    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(31, 176, 122, 0.10), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(111, 231, 231, 0.08), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 18% 0%, rgba(45, 225, 198, 0.10), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 100% 100%, rgba(77, 158, 255, 0.09), transparent 60%),
+    radial-gradient(ellipse 45% 45% at 92% 8%, rgba(167, 139, 250, 0.08), transparent 60%),
     var(--bg);
   --surface: rgba(255, 255, 255, 0.03);
   --surface-2: rgba(255, 255, 255, 0.05);
@@ -31,34 +32,34 @@
   --rail-veil: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 30%);
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.14);
-  --border-glow: rgba(93, 242, 164, 0.35);
+  --border-glow: rgba(45, 225, 198, 0.35);
   --hairline: rgba(255, 255, 255, 0.04);
 
-  /* Brand */
-  --eco: #5DF2A4;       /* primary action / positive */
-  --eco-deep: #1FB07A;
-  --eco-soft: rgba(93, 242, 164, 0.12);
+  /* Brand — teal primary, sky secondary, violet = AI accent */
+  --eco: #2DE1C6;       /* primary action / positive */
+  --eco-deep: #14B8A6;
+  --eco-soft: rgba(45, 225, 198, 0.12);
   --moss: #2F8F6F;
-  --cyan: #6FE7E7;
-  --cyan-soft: rgba(111, 231, 231, 0.12);
-  --amber: #F5C76A;
-  --rose: #FF8B74;
-  --violet: #B69CFF;
+  --cyan: #4D9EFF;
+  --cyan-soft: rgba(77, 158, 255, 0.12);
+  --amber: #F5B942;
+  --rose: #FF7A8A;
+  --violet: #A78BFA;    /* AI / agentic accent */
+  --violet-soft: rgba(167, 139, 250, 0.14);
 
   /* On-eco text — color used on top of solid --eco fills (buttons, pills) */
-  --on-eco: #032018;
+  --on-eco: #04211C;
 
-  /* Text */
-  --ink: #ECF4EF;
-  --ink-2: #B7C7C1;
-  --ink-3: #7B8C86;
-  --ink-4: #4E5C58;
+  /* Text — cool neutrals */
+  --ink: #E8EEF9;
+  --ink-2: #AEB9CE;
+  --ink-3: #7A8598;
+  --ink-4: #4C5568;
 
-  /* Type — product-grade sans throughout. `--serif` keeps its name for
-     backward-compat (lots of inline styles reference it) but points at a
-     compact display sans for headlines. No italic accents — weight + color
-     instead. */
-  --serif: "Inter Tight", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  /* Type — Space Grotesk for display/headings, Inter body, JetBrains mono.
+     `--serif` keeps its name for backward-compat (inline styles reference it)
+     but points at the geometric display face. */
+  --serif: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -74,9 +75,9 @@
   --sh-soft: 0 8px 30px rgba(0, 0, 0, 0.35);
   --sh-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.30);
   --sh-elev: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --sh-glow: 0 0 40px rgba(93, 242, 164, 0.25);
-  --sh-glow-cyan: 0 0 50px rgba(111, 231, 231, 0.28);
-  --btn-primary-shadow: 0 6px 24px rgba(93, 242, 164, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --sh-glow: 0 0 40px rgba(45, 225, 198, 0.25);
+  --sh-glow-cyan: 0 0 50px rgba(77, 158, 255, 0.28);
+  --btn-primary-shadow: 0 6px 24px rgba(45, 225, 198, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 
   /* Scrollbar */
   --scroll-thumb: rgba(255, 255, 255, 0.08);

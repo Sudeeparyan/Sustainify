@@ -1,7 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/global.css'
-import './styles/mobile.css'
 import App from './App.jsx'
 
 // Restore theme before first paint
