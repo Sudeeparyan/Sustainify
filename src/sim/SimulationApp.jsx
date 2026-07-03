@@ -1,16 +1,18 @@
 /* ============================================================================
-   Suzi Collective — the simulation director.
-   Presenter-driven acts (Space / → / ←), an auto-play fallback, free-look, and
-   BER labels that track each home in 3-D. The whole hackathon demo lives here.
+   GreenPulse — the simulation director.
+   Presenter-driven acts (Space / → / ←), an auto-play guided demo, free-look,
+   BER labels that track each home in 3-D, and the click-any-house Home Lab
+   (the per-household device simulator). The whole demo lives here.
 ============================================================================ */
 import { useState, useEffect, useRef, useCallback } from "react";
 import CommunityCanvas from "./CommunityCanvas.jsx";
-import { ACTS, HOMES } from "./acts.js";
+import { ACTS, HOMES, LAB_ACT_INDEX } from "./acts.js";
 import { berColor } from "./community3d.js";
 import { ActRail, NarrativeCard, HudStrip, PresenterBar, FlowLegend, IntroTitle } from "./SimOverlays.jsx";
+import { HomeLabPanel } from "./HomeLab.jsx";
 import { AIEngineBar } from "./AISDG.jsx";
 
-const AUTOPLAY_MS = 9000;
+const AUTOPLAY_MS = 12000;
 const hex = (n) => "#" + n.toString(16).padStart(6, "0");
 
 export default function SimulationApp() {
@@ -20,17 +22,26 @@ export default function SimulationApp() {
   const [ready, setReady] = useState(false);
   const [autoplay, setAutoplay] = useState(false);
   const [orbit, setOrbit] = useState(false);
+  const [labHome, setLabHome] = useState(null);   // home id → Home Lab open
 
   const total = ACTS.length;
   const current = ACTS[act];
+
+  /* ---- Home Lab ---- */
+  const openLab = useCallback((id) => {
+    setAutoplay(false);
+    setLabHome(id);
+  }, []);
+  const closeLab = useCallback(() => setLabHome(null), []);
 
   /* ---- engine wiring ---- */
   const onReady = useCallback((ctrl) => {
     ctrlRef.current = ctrl;
     ctrl.snapCamera("sky");
     ctrl.applyState(ACTS[0].state, 2.0);
+    ctrl.onPick((id) => { if (id) openLab(id); });   // click any house → lab
     setReady(true);
-  }, []);
+  }, [openLab]);
 
   // Stream projected home positions → move labels imperatively each frame.
   const onProject = useCallback((positions) => {
@@ -44,17 +55,38 @@ export default function SimulationApp() {
 
   // Apply act state whenever the act changes (once engine is ready).
   // The Optimize act sweeps the upgrade across the street as a left→right wave.
+  // Entering the Home Lab act auto-opens No.26 (the coldest home on the row);
+  // leaving any act closes the lab so the tour stays clean.
   useEffect(() => {
     if (!ready || !ctrlRef.current) return;
     const stagger = current.id === "optimize" ? 260 : 0;
     ctrlRef.current.applyState(current.state, 1.2, stagger);
+    setLabHome(current.id === "homelab" ? "26" : null);
   }, [act, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fly to the focused home when the lab opens; re-lock the act shot on close.
+  useEffect(() => {
+    if (!ready || !ctrlRef.current) return;
+    if (labHome) ctrlRef.current.focusHome(labHome, 1.5);
+    else ctrlRef.current.applyState(current.state, 1.2);
+  }, [labHome, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The lab panel streams the simulated device state into the 3-D scene.
+  const onLabState = useCallback((homeState) => {
+    if (!labHome) return;
+    ctrlRef.current?.applyState(
+      { vpp: 0.45, sell: 0.1, heatMaster: 0.7, homes: { [labHome]: homeState } },
+      1.5
+    );
+  }, [labHome]);
 
   /* ---- navigation ---- */
   const go = useCallback((i) => setAct(Math.max(0, Math.min(total - 1, i))), [total]);
   const next = useCallback(() => setAct((a) => Math.min(total - 1, a + 1)), [total]);
   const prev = useCallback(() => setAct((a) => Math.max(0, a - 1)), []);
   const restart = useCallback(() => { setAutoplay(false); setAct(0); }, []);
+  const startTour = useCallback(() => { setAutoplay(true); setAct(1); }, []);
+  const gotoLab = useCallback(() => { setAutoplay(false); setAct(LAB_ACT_INDEX); }, []);
 
   const toggleOrbit = useCallback(() => {
     setOrbit((v) => {
@@ -65,7 +97,7 @@ export default function SimulationApp() {
     });
   }, [current]);
 
-  /* ---- auto-play ---- */
+  /* ---- auto-play (the "anyone can follow it" guided demo) ---- */
   useEffect(() => {
     if (!autoplay) return;
     if (act >= total - 1) { setAutoplay(false); return; }
@@ -79,6 +111,7 @@ export default function SimulationApp() {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+      else if (e.key === "Escape") closeLab();
       else if (e.key.toLowerCase() === "a") setAutoplay((v) => !v);
       else if (e.key.toLowerCase() === "f") toggleOrbit();
       else if (e.key.toLowerCase() === "r") restart();
@@ -86,7 +119,7 @@ export default function SimulationApp() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev, toggleOrbit, restart, go, total]);
+  }, [next, prev, toggleOrbit, restart, go, total, closeLab]);
 
   /* Per-home label info for the CURRENT act (BER band + flags). */
   const homeInfo = HOMES.map((h) => {
@@ -95,6 +128,8 @@ export default function SimulationApp() {
     const flagged = h.energyPoor && act <= 1;
     return { id: h.id, no: h.no, ber: st?.ber || h.ber, band, flagged, energyPoor: h.energyPoor };
   });
+
+  const labHomeCfg = labHome ? HOMES.find((h) => h.id === labHome) : null;
 
   return (
     <div className="sim-root">
@@ -106,11 +141,12 @@ export default function SimulationApp() {
       <div className="sim-bar top" style={{ opacity: orbit ? 0 : 1 }} />
       <div className="sim-bar bottom" style={{ opacity: orbit ? 0 : 1 }} />
 
-      {/* Home BER labels — positioned imperatively via onProject.
-          Hidden under the big title on the opening act for a clean hero. */}
-      <div className="sim-labels" style={{ opacity: act === 0 ? 0 : 1, transition: "opacity 0.5s ease" }}>
+      {/* Home BER labels — positioned imperatively via onProject; clickable to
+          open the Home Lab. Hidden under the big title on the opening act. */}
+      <div className="sim-labels" style={{ opacity: act === 0 ? 0 : 1, pointerEvents: act === 0 ? "none" : "auto", transition: "opacity 0.5s ease" }}>
         {homeInfo.map((h) => (
-          <div key={h.id} ref={(el) => (labelEls.current[h.id] = el)} className="sim-label">
+          <div key={h.id} ref={(el) => (labelEls.current[h.id] = el)} className="sim-label"
+            onClick={() => openLab(h.id)} title={`Simulate upgrades on No.${h.no}`}>
             <span className="sim-label-no">No.{h.no}</span>
             <span className="sim-label-ber" style={{ color: hex(berColor(h.band)), borderColor: hex(berColor(h.band)) }}>
               {h.ber}
@@ -125,22 +161,32 @@ export default function SimulationApp() {
         <>
           <div className="sim-brand">
             <span className="sim-brand-dot" />
-            Suzi <em>Collective</em>
+            Green<em>Pulse</em>
           </div>
 
-          <IntroTitle show={act === 0} />
+          <IntroTitle show={act === 0 && !labHome} onStart={startTour} onLab={gotoLab} />
           {act !== 0 && <AIEngineBar act={current} />}
           <ActRail acts={ACTS} current={act} onGo={go} />
-          <div className="sim-card-host"><NarrativeCard act={current} index={act} total={total} /></div>
-          <HudStrip act={current} />
-          <FlowLegend show={current.id === "vpp"} />
+
+          {labHomeCfg ? (
+            <div className="sim-card-host">
+              <HomeLabPanel home={labHomeCfg} onState={onLabState} onClose={closeLab} />
+            </div>
+          ) : (
+            act !== 0 && (
+              <div className="sim-card-host"><NarrativeCard act={current} index={act} total={total} /></div>
+            )
+          )}
+
+          {!labHome && <HudStrip act={current} />}
+          <FlowLegend show={current.id === "vpp" && !labHome} />
         </>
       )}
 
       <PresenterBar
         index={act} total={total} autoplay={autoplay} orbit={orbit}
         onPrev={prev} onNext={next} onToggleAuto={() => setAutoplay((v) => !v)}
-        onToggleOrbit={toggleOrbit} onRestart={restart}
+        onToggleOrbit={toggleOrbit} onRestart={restart} onLab={gotoLab}
       />
     </div>
   );

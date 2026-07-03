@@ -1,5 +1,5 @@
-/* Suzi's identity orb — the only shared UI the simulation reuses. */
-export function SuziOrb({ size = 'lg' }) {
+/* GreenPulse's identity orb — the only shared UI the simulation reuses. */
+export function PulseOrb({ size = 'lg' }) {
   const sm = size === 'sm';
   if (sm) {
     return (

@@ -1,15 +1,15 @@
 /* ============================================================================
    The two "judged" layers, made visible:
-   1. AIEngineBar — Suzi's agentic AI at work (live reasoning + tool-use),
+   1. AIEngineBar — GreenPulse's agentic AI at work (live reasoning + tool-use),
       mapped to the AI-solution-design marking grid.
    2. SDGRow — the UN Sustainable Development Goals each act advances.
 ============================================================================ */
 import { useState, useEffect } from "react";
-import { SuziOrb } from "../components/shared/SuziComponents.jsx";
+import { PulseOrb } from "../components/shared/PulseComponents.jsx";
 import { ACT_AI, ACT_SDGS, SDG_META } from "./acts.js";
 
 /* Typewriter — makes the AI's reasoning read as if it is streaming live. */
-function useTypewriter(text, speed = 16) {
+export function useTypewriter(text, speed = 16) {
   const [out, setOut] = useState("");
   useEffect(() => {
     setOut("");
@@ -24,7 +24,7 @@ function useTypewriter(text, speed = 16) {
   return out;
 }
 
-/* Top-center: the agentic AI engine, streaming what Suzi is doing this act. */
+/* Top-center: the agentic AI engine, streaming what GreenPulse is doing. */
 export function AIEngineBar({ act }) {
   const ai = ACT_AI[act.id];
   const typed = useTypewriter(ai ? ai.reasoning : "", 15);
@@ -32,8 +32,8 @@ export function AIEngineBar({ act }) {
   return (
     <div className="sim-ai fade-in" key={act.id}>
       <div className="sim-ai-head">
-        <span className="sim-ai-orb"><SuziOrb size="sm" /></span>
-        <span className="sim-ai-title">SUZI · <em>AGENTIC AI</em></span>
+        <span className="sim-ai-orb"><PulseOrb size="sm" /></span>
+        <span className="sim-ai-title">GREENPULSE · <em>AGENTIC AI</em></span>
         <span className="sim-ai-live"><span className="sim-ai-dot" />{ai.status}</span>
         <div className="sim-ai-tools">
           {ai.tools.map((t, i) => (

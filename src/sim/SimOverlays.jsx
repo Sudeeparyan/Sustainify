@@ -3,7 +3,7 @@
    The scene is always dark, so text here is always light (independent of the
    app's light/dark theme) — same approach as the original cinematic twin.
 ============================================================================ */
-import { SuziOrb } from "../components/shared/SuziComponents.jsx";
+import { PulseOrb } from "../components/shared/PulseComponents.jsx";
 import Ic from "../components/shared/Icons.jsx";
 import { SDGRow } from "./AISDG.jsx";
 
@@ -32,7 +32,7 @@ export function ActRail({ acts, current, onGo }) {
   );
 }
 
-/* --- Right: narrative card with Suzi ------------------------------------- */
+/* --- Right: narrative card with GreenPulse -------------------------------- */
 export function NarrativeCard({ act, index, total }) {
   return (
     <div key={act.id} className="sim-card fade-up">
@@ -51,11 +51,11 @@ export function NarrativeCard({ act, index, total }) {
         </div>
       )}
 
-      <div className="sim-card-suzi">
-        <div style={{ flexShrink: 0, marginTop: 1 }}><SuziOrb size="sm" /></div>
+      <div className="sim-card-agent">
+        <div style={{ flexShrink: 0, marginTop: 1 }}><PulseOrb size="sm" /></div>
         <div>
-          <div className="sim-suzi-who">Suzi</div>
-          <div className="sim-suzi-msg">{act.suzi}</div>
+          <div className="sim-agent-who">GreenPulse</div>
+          <div className="sim-agent-msg">{act.agent}</div>
         </div>
       </div>
 
@@ -97,21 +97,26 @@ export function FlowLegend({ show }) {
   );
 }
 
-/* --- Big intro title (act 1 only) ---------------------------------------- */
-export function IntroTitle({ show }) {
+/* --- Big intro title (act 1 only) — the front door of the guided demo ----- */
+export function IntroTitle({ show, onStart, onLab }) {
   return (
-    <div className="sim-title" style={{ opacity: show ? 1 : 0, pointerEvents: "none" }}>
+    <div className="sim-title" style={{ opacity: show ? 1 : 0, pointerEvents: show ? "auto" : "none" }}>
       <div className="sim-title-eyebrow">
-        <span className="glow-dot" /> Suzi Collective · Community energy twin
+        <span className="glow-dot" /> GreenPulse · Community energy twin
       </div>
       <h1 className="sim-title-h1">Decarbonise the <em>street</em>,<br />not just the house.</h1>
       <p className="sim-title-sub">An AI that turns a whole neighbourhood into one clean power station — and shares the savings fairly.</p>
+      <div className="sim-title-cta">
+        <button className="sim-pbtn primary" onClick={onStart}>▶ Start guided demo</button>
+        <button className="sim-pbtn" onClick={onLab}>⌂ Try one house — Home Lab</button>
+      </div>
+      <div className="sim-title-hint">Space / → to step through · click any house, any time, to simulate upgrades on it</div>
     </div>
   );
 }
 
 /* --- Bottom-center: presenter controls ----------------------------------- */
-export function PresenterBar({ index, total, autoplay, onPrev, onNext, onToggleAuto, onRestart, orbit, onToggleOrbit }) {
+export function PresenterBar({ index, total, autoplay, onPrev, onNext, onToggleAuto, onRestart, orbit, onToggleOrbit, onLab }) {
   return (
     <div className="sim-presenter">
       <button className="sim-pbtn" onClick={onPrev} disabled={index === 0} title="Previous (←)">
@@ -133,12 +138,15 @@ export function PresenterBar({ index, total, autoplay, onPrev, onNext, onToggleA
       <button className={"sim-pbtn ghost" + (autoplay ? " active" : "")} onClick={onToggleAuto} title="Auto-play (A)">
         {autoplay ? "❚❚ Auto" : "▶ Auto"}
       </button>
+      <button className="sim-pbtn ghost" onClick={onLab} title="Open the Home Lab — simulate one house">
+        ⌂ Home Lab
+      </button>
       <button className={"sim-pbtn ghost" + (orbit ? " active" : "")} onClick={onToggleOrbit} title="Free-look (F)">
         <Ic.cube style={{ width: 14, height: 14 }} /> {orbit ? "Locked view" : "Free-look"}
       </button>
       <button className="sim-pbtn ghost" onClick={onRestart} title="Restart (R)">↻</button>
 
-      <div className="sim-phint">Space / → advance</div>
+      <div className="sim-phint">Space / → advance · click a house to simulate</div>
     </div>
   );
 }

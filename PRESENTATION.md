@@ -1,4 +1,4 @@
-# Suzi Collective — Responsible AI for a Fair, Zero-Carbon Street
+# GreenPulse — Responsible AI for a Fair, Zero-Carbon Street
 
 **BIP-TLS26 · AI and Sustainability — Final Group Presentation**
 *An AI that decarbonises a whole street, not one house — and shares the savings fairly.*
@@ -14,10 +14,10 @@
 | Deliverable section (syllabus §4) | Marks | Where it lives | Demo act |
 |---|---:|---|---|
 | Problem Definition | 10 | §2 | Acts 01–02 |
-| AI Solution Design | 40 | §3 (+ live app) | Acts 01–05 |
-| Reliability & Governance Analysis | 20 | §4 | **Act 06 · Trust** |
-| Sustainability & Ethical Analysis | 20 | §5 | Acts 03, 05, 07 |
-| Conclusion & Future Work | 10 | §6 | **Act 07 · Horizon** |
+| AI Solution Design | 40 | §3 (+ live app) | Acts 01–06 |
+| Reliability & Governance Analysis | 20 | §4 | **Act 07 · Trust** |
+| Sustainability & Ethical Analysis | 20 | §5 | Acts 04, 06, 08 |
+| Conclusion & Future Work | 10 | §6 | **Act 08 · Horizon** |
 | References (Harvard) | — | §7 | — |
 
 **Suggested 20-minute split (8 groups × 20′):** Exec + Problem 3′ · Solution + live demo 8′ · Reliability & Governance 4′ · Sustainability & Ethics 3′ · Conclusion 1′ · Q&A buffer 1′.
@@ -33,15 +33,15 @@ house at a time**. That design silently excludes the people who need help most �
 tenants and the energy-poor — because they can't install a heat pump on a home they don't own or
 can't finance alone.
 
-**Suzi Collective** is an agentic AI that treats a *street* as the unit of decarbonisation. From
-each home's Eircode, BER certificate and smart-meter feed she builds a **community digital twin**,
+**GreenPulse** is an agentic AI that treats a *street* as the unit of decarbonisation. From
+each home's Eircode, BER certificate and smart-meter feed it builds a **community digital twin**,
 solves an **equity-weighted** retrofit plan (poorest homes first), and stands up a **virtual power
 plant (VPP)** that pools rooftop solar and a shared battery so neighbours trade clean energy
 peer-to-peer and sell surplus flexibility back to the grid — splitting the income across every
 household, renters included.
 
 On our modelled 8-home street: **34 t CO₂e/yr avoided, €14,200/yr saved, 3 households lifted out of
-energy poverty**. Crucially, Suzi is *responsible by construction*: grounded numbers, deterministic
+energy poverty**. Crucially, GreenPulse is *responsible by construction*: grounded numbers, deterministic
 maths, a fairness audit, GDPR-compliant data handling, and a hard human-in-command gate before any
 action is filed.
 
@@ -89,12 +89,13 @@ majority in rented or low-income housing. The street-VPP pattern is grid- and co
 
 ## 3. AI Solution Design — *40 marks (the heavyweight)*
 
-> **This is where the live app runs.** Boot `npm run dev`, present Acts 01→05 (Space/→ to advance,
-> `A` to autoplay, `F` for free-look). The on-screen **"SUZI · AGENTIC AI"** bar makes each
-> capability below visible in real time.
+> **This is where the live app runs.** Boot `npm run dev`, present Acts 01→06 (Space/→ to advance,
+> `A` to autoplay, `F` for free-look, or the **▶ Start guided demo** button on the title screen).
+> The on-screen **"GREENPULSE · AGENTIC AI"** bar makes each capability below visible in real time,
+> and **clicking any house opens the Home Lab** — the per-household device simulator (Act 03).
 
-### 3.1 What Suzi is: an agentic, tool-using system (not a chatbot)
-Suzi is a **planner-orchestrator agent** coordinating specialist tools and one agent-per-home. The
+### 3.1 What GreenPulse is: an agentic, tool-using system (not a chatbot)
+GreenPulse is a **planner-orchestrator agent** coordinating specialist tools and one agent-per-home. The
 LLM does **reasoning, planning and language** — it never does arithmetic or invents facts; those are
 delegated to deterministic tools and grounded retrieval. This is the single most important design
 decision and the answer to most reliability questions.
@@ -109,7 +110,7 @@ flowchart TB
         A3[MPRN smart-meter feed<br/>½-hourly] --> T
     end
 
-    subgraph Brain[" 2 · Suzi — Orchestrator Agent (LLM) "]
+    subgraph Brain[" 2 · GreenPulse — Orchestrator Agent (LLM) "]
         O[Planner / Reasoner]
         O --> RAG[[RAG: SEAI grants,<br/>DEAP rules, RED II]]
         O --> CALC[[Deterministic calculators<br/>heat-loss · €/kWh · whole-life CO₂]]
@@ -152,12 +153,12 @@ flowchart TB
 
 ### 3.5 Human-in-the-loop / oversight (explicit, §3.2)
 Every consequential action (filing a grant, signing an agreement, dispatching the battery) is
-**gated behind human confirmation** — visualised in Act 06 as *"Actions filed without human
-sign-off: 0."* Suzi proposes; a person disposes.
+**gated behind human confirmation** — visualised in Act 07 as *"Actions filed without human
+sign-off: 0."* GreenPulse proposes; a person disposes.
 
 ### 3.6 Prototype status (honest, and allowed by §7.3)
 This is a **conceptual, working prototype**: the 3D twin, the deterministic calculators and the
-story are real and reproducible; Suzi is **not** yet wired to live markets or trained on production
+story are real and reproducible; GreenPulse is **not** yet wired to live markets or trained on production
 data. §7.3 explicitly permits conceptual prototypes and structured designs — we lean into that
 honesty rather than overclaiming.
 
@@ -165,9 +166,9 @@ honesty rather than overclaiming.
 
 ---
 
-## 4. Reliability & Governance Analysis — *20 marks* → **live in Act 06 · "Trust"**
+## 4. Reliability & Governance Analysis — *20 marks* → **live in Act 07 · "Trust"**
 
-> Present Act 06 here. The whole section answers: *"can a bank/regulator trust this?"*
+> Present Act 07 here. The whole section answers: *"can a bank/regulator trust this?"*
 
 ### 4.1 Reliability risks & mitigations
 | Risk | How it bites here | Mitigation (designed-in) |
@@ -176,7 +177,7 @@ honesty rather than overclaiming.
 | **Arithmetic error** | LLMs are unreliable calculators | All €/kWh/CO₂ maths run on **deterministic tools**, not the model → reproducible, auditable |
 | **Robustness / bad input** | Missing MPRN, corrupt meter data | Schema validation + "**stop-and-ask**" fallback; twin flags low-confidence homes instead of guessing |
 | **Optimiser edge cases** | Over-retrofit, corner solutions | **Whole-life-carbon cap** + equity weighting bound the solution space |
-| **Automation bias** | Human rubber-stamps the AI | Suzi surfaces *why* + confidence; sign-off screen shows assumptions, not just a "Confirm" button |
+| **Automation bias** | Human rubber-stamps the AI | GreenPulse surfaces *why* + confidence; sign-off screen shows assumptions, not just a "Confirm" button |
 
 ### 4.2 Evaluation strategy
 - **Grounding/faithfulness:** measure % of financial claims traceable to a cited source (target
@@ -190,7 +191,7 @@ honesty rather than overclaiming.
 The core risk is that optimising for **total CO₂** would pour resources into the cheapest-to-fix
 (already-efficient, wealthier) homes and abandon the worst. We invert this with an **equity-weighted
 objective** that prioritises the coldest, poorest homes first, and a **fairness audit** as a
-guardrail (Act 06). Data bias (e.g. patchier meter data in low-income homes) is mitigated by the
+guardrail (Act 07). Data bias (e.g. patchier meter data in low-income homes) is mitigated by the
 stop-and-ask fallback rather than confident extrapolation.
 
 ### 4.4 Regulatory & data-privacy (GDPR — the question a Citi jury *will* ask)
@@ -201,13 +202,13 @@ stop-and-ask fallback rather than confident extrapolation.
 - **EU AI Act (Reg. (EU) 2024/1689):** likely **limited/high-risk-adjacent**; we adopt its
   **human-oversight** (Art. 14), transparency and logging expectations proactively.
 - **Energy law:** energy-community trading is enabled by **RED II (Dir. (EU) 2018/2001)** and the
-  **Internal Electricity Market Directive (Dir. (EU) 2019/944)** — Suzi drafts agreements within
+  **Internal Electricity Market Directive (Dir. (EU) 2019/944)** — GreenPulse drafts agreements within
   that frame.
 
 ### 4.5 Accountability & governance structure
 | Question | Answer |
 |---|---|
-| Who is responsible for a decision? | The **human advisor/household who signs** — Suzi never acts autonomously |
+| Who is responsible for a decision? | The **human advisor/household who signs** — GreenPulse never acts autonomously |
 | Who owns the data? | The **household**; revocable consent; deletion on request |
 | How are errors caught? | Cited sources + deterministic maths + fairness audit + **full action log** |
 | Who governs the AI? | An oversight process aligned to the EU **HLEG Trustworthy-AI** principles (2019) |
@@ -221,14 +222,14 @@ stop-and-ask fallback rather than confident extrapolation.
 ### 5.1 Environmental sustainability — *including the AI's own footprint*
 - **Operational:** 34 t CO₂e/yr avoided across the street; a shared battery + P2P sharing cuts grid
   peak demand and curtailment.
-- **Embodied carbon:** the **whole-life-carbon cap** (Act 03) prevents over-retrofit — ~11 t
+- **Embodied carbon:** the **whole-life-carbon cap** (Act 04) prevents over-retrofit — ~11 t
   embodied CO₂ saved by right-sizing insulation instead of maximising it. This is a rare, mature
   point: *more retrofit is not always greener.*
 - **The AI's own cost (directly answers Session 2 of your syllabus):** "Is it sustainable to consult
-  AI for every query?" Suzi is **not** a per-query chatbot — she runs a **bounded, periodic
-  planning job**, not millions of tokens. Her inference footprint is a few kWh per street per cycle
-  (Strubell et al., 2019; Luccioni et al., 2023) and is **repaid within days** by the tonnes she
-  unlocks. We **measure and offset** it — shown in Act 07. *Green-by-design, not green-washing.*
+  AI for every query?" GreenPulse is **not** a per-query chatbot — it runs a **bounded, periodic
+  planning job**, not millions of tokens. Its inference footprint is a few kWh per street per cycle
+  (Strubell et al., 2019; Luccioni et al., 2023) and is **repaid within days** by the tonnes it
+  unlocks. We **measure and offset** it — shown in Act 08. *Green-by-design, not green-washing.*
 
 ### 5.2 Social & economic impact
 - **Distributional justice:** savings-share ≥ cost-share for low-income homes; **3 households lifted
@@ -237,7 +238,7 @@ stop-and-ask fallback rather than confident extrapolation.
   work local; €3,600/yr VPP flexibility income shared across the street.
 
 ### 5.3 Human dignity & societal consequences
-Warm homes are a dignity and health issue (cold homes → excess winter mortality). Suzi's design
+Warm homes are a dignity and health issue (cold homes → excess winter mortality). GreenPulse's design
 choice — *poorest first* — is an ethical stance encoded in the objective function, not an
 afterthought. Societal risk (a two-tier "AI-retrofitted vs left-behind" street) is mitigated by
 making inclusion the optimisation target.
@@ -253,7 +254,7 @@ making inclusion the optimisation target.
 
 ---
 
-## 6. Conclusion & Future Work — *10 marks* → **live in Act 07 · "Horizon"**
+## 6. Conclusion & Future Work — *10 marks* → **live in Act 08 · "Horizon"**
 
 ### 6.1 Limitations (honest reflection)
 - Conceptual prototype; deterministic calculators, **not** trained on live production data.
@@ -307,16 +308,17 @@ grid-agnostic; the need (35M+ EU citizens in energy poverty, mostly renters) is 
 | Open on hero title | — | "Everyone builds an AI that says *buy a heat pump*. We decarbonise the whole street." |
 | Act 01 Ingest | `Space` | "One community digital twin from Eircodes, BER certs and meter data." |
 | Act 02 Diagnose | `Space` | "The orange is paid-for heat leaking. Three homes are energy-poor — two are renters." |
-| Act 03 Optimize | `Space` | "Not max-CO₂ — an **equity-weighted** optimum. Poorest first. Grants cited, over-retrofit capped." |
-| Act 04 VPP | `Space` | "The street becomes one power station — green exports, cyan is the poor drawing clean power, amber is sold to the grid." |
-| Act 05 Outcome | `Space` | "34 tonnes, €14,200, three homes out of poverty — renters included." |
-| **Act 06 Trust** | `Space` | "Wow is easy; trust is hard. Cited numbers, deterministic maths, GDPR consent, fairness audit, human signs everything." |
-| **Act 07 Horizon** | `Space` | "One street today; a national fabric tomorrow. Her own carbon is measured and offset in days. 35 million Europeans are waiting." |
+| **Act 03 Home Lab** | `Space` | The camera flies into No.26 and the **device simulator** opens. Toggle the plug-in heater ("the most expensive heat there is"), then insulation + heat pump + solar + battery — bill, carbon, self-sufficiency and payback recompute live, deterministically. *Click **any** house at any time to do the same.* |
+| Act 04 Optimize | `Space` | "Not max-CO₂ — an **equity-weighted** optimum. Poorest first. Grants cited, over-retrofit capped." |
+| Act 05 VPP | `Space` | "The street becomes one power station — green exports, cyan is the poor drawing clean power, amber is sold to the grid." |
+| Act 06 Outcome | `Space` | "34 tonnes, €14,200, three homes out of poverty — renters included." |
+| **Act 07 Trust** | `Space` | "Wow is easy; trust is hard. Cited numbers, deterministic maths, GDPR consent, fairness audit, human signs everything." |
+| **Act 08 Horizon** | `Space` | "One street today; a national fabric tomorrow. Its own carbon is measured and offset in days. 35 million Europeans are waiting." |
 | Free-look for Q&A | `F` | Orbit the street while answering questions. |
 
 **Anticipated jury questions & one-line answers**
-- *"What about GDPR?"* → Personal data, explicit consent, minimised, pseudonymised, DPIA before pilot (Act 06).
+- *"What about GDPR?"* → Personal data, explicit consent, minimised, pseudonymised, DPIA before pilot (Act 07).
 - *"Does the AI hallucinate the grants?"* → No — RAG-cited to the live SEAI schedule; maths is deterministic, not the LLM.
-- *"Isn't running AI itself polluting?"* → It's a periodic planning job, not per-query chat; footprint measured and offset in days (Act 07).
+- *"Isn't running AI itself polluting?"* → It's a periodic planning job, not per-query chat; footprint measured and offset in days (Act 08).
 - *"Is it fair, or does it just help owners?"* → Objective is equity-weighted; fairness audit guarantees no home is worse off; renters share income.
 - *"Is this real?"* → Honest conceptual prototype (§7.3 allows it); the physics/finance are real, next step is a live SEAI pilot.

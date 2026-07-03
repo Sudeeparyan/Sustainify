@@ -1,5 +1,5 @@
 /* ============================================================================
-   Suzi Collective — Community 3-D engine
+   GreenPulse — Community 3-D engine
    ----------------------------------------------------------------------------
    Builds an ARC of homes around a central Virtual-Power-Plant hub and animates
    the collective decarbonisation story: heat-loss diagnosis, retrofit wave,
@@ -34,10 +34,23 @@ const HUB = new THREE.Vector3(0, 0, 3.5); // community battery / substation posi
    Single-home factory. Returns { group, anchor, refs } so the engine can
    animate each home independently (heat loss, retrofit, solar, glow, halo).
 ---------------------------------------------------------------------------- */
+/* Per-variant proportions so no two neighbouring homes share a silhouette. */
+const VARIANTS = {
+  standard: { W: 4.2, H: 2.6, D: 3.6, R: 1.5 },
+  twostory: { W: 4.2, H: 3.6, D: 3.6, R: 1.2 },
+  cottage:  { W: 3.6, H: 2.2, D: 3.2, R: 1.7 },
+  bungalow: { W: 5.2, H: 2.2, D: 3.8, R: 1.1 },
+  modern:   { W: 4.6, H: 3.0, D: 3.6, R: 0 },   // flat roof
+};
+
 function makeHome(cfg, THREE) {
   const g = new THREE.Group();
 
-  const bodyW = 4.2, bodyH = 2.6, bodyD = 3.6;
+  const look = cfg.look || {};
+  const v = VARIANTS[look.variant] || VARIANTS.standard;
+  const bodyW = v.W, bodyH = v.H, bodyD = v.D, roofH = v.R;
+  const flat = roofH === 0;
+  const totalH = bodyH + (flat ? 0.3 : roofH);
 
   // Warm render body; slightly varied wall tint per home for life.
   const wallTint = new THREE.Color(0xe9ddc4).offsetHSL(0, cfg.tintS ?? 0, cfg.tintL ?? 0);
@@ -47,24 +60,43 @@ function makeHome(cfg, THREE) {
   body.castShadow = true; body.receiveShadow = true;
   g.add(body);
 
-  // Pitched roof (extruded triangle) — front faces +Z.
-  const roofShape = new THREE.Shape();
-  roofShape.moveTo(-bodyW / 2 - 0.16, 0);
-  roofShape.lineTo(bodyW / 2 + 0.16, 0);
-  roofShape.lineTo(0, 1.5);
-  roofShape.closePath();
-  const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: bodyD + 0.32, bevelEnabled: false, curveSegments: 1 });
-  roofGeo.translate(0, 0, -(bodyD + 0.32) / 2);
-  const roofMat = new THREE.MeshStandardMaterial({ color: cfg.roof ?? 0x333d54, roughness: 0.72, metalness: 0.05 });
-  const roof = new THREE.Mesh(roofGeo, roofMat);
-  roof.position.y = bodyH;
-  roof.castShadow = true; roof.receiveShadow = true;
-  g.add(roof);
+  const roofMat = new THREE.MeshStandardMaterial({ color: look.roof ?? 0x333d54, roughness: 0.72, metalness: 0.05 });
+  let roof;
+  if (flat) {
+    // Modern flat roof: slab + parapet lip.
+    roof = new THREE.Mesh(new THREE.BoxGeometry(bodyW + 0.24, 0.16, bodyD + 0.24), roofMat);
+    roof.position.y = bodyH + 0.08;
+    roof.castShadow = true; roof.receiveShadow = true;
+    g.add(roof);
+    const lipMat = roofMat.clone();
+    for (const [lw, ld, lx, lz] of [
+      [bodyW + 0.4, 0.14, 0, bodyD / 2 + 0.13], [bodyW + 0.4, 0.14, 0, -bodyD / 2 - 0.13],
+      [0.14, bodyD + 0.4, bodyW / 2 + 0.13, 0], [0.14, bodyD + 0.4, -bodyW / 2 - 0.13, 0],
+    ]) {
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(lw, 0.24, ld), lipMat);
+      lip.position.set(lx, bodyH + 0.2, lz);
+      g.add(lip);
+    }
+  } else {
+    // Pitched roof (extruded triangle) — front faces +Z.
+    const roofShape = new THREE.Shape();
+    roofShape.moveTo(-bodyW / 2 - 0.16, 0);
+    roofShape.lineTo(bodyW / 2 + 0.16, 0);
+    roofShape.lineTo(0, roofH);
+    roofShape.closePath();
+    const roofGeo = new THREE.ExtrudeGeometry(roofShape, { depth: bodyD + 0.32, bevelEnabled: false, curveSegments: 1 });
+    roofGeo.translate(0, 0, -(bodyD + 0.32) / 2);
+    roof = new THREE.Mesh(roofGeo, roofMat);
+    roof.position.y = bodyH;
+    roof.castShadow = true; roof.receiveShadow = true;
+    g.add(roof);
+  }
 
-  // Door (front, +Z)
-  const doorMat = new THREE.MeshStandardMaterial({ color: cfg.door ?? 0x14B8A6, roughness: 0.5, metalness: 0.2, emissive: 0x0a3a2a, emissiveIntensity: 0.2 });
+  // Door (front, +Z) — position varies by variant so façades differ.
+  const doorX = { standard: -0.9, twostory: -0.9, cottage: -0.75, bungalow: -0.7, modern: -1.55 }[look.variant] ?? -0.9;
+  const doorMat = new THREE.MeshStandardMaterial({ color: look.door ?? 0x14B8A6, roughness: 0.5, metalness: 0.2, emissive: 0x0a3a2a, emissiveIntensity: 0.2 });
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.24, 0.06), doorMat);
-  door.position.set(-0.9, 0.62, bodyD / 2 + 0.04);
+  door.position.set(doorX, 0.62, bodyD / 2 + 0.04);
   g.add(door);
 
   // Windows (front) — glass we can light up on retrofit / at night.
@@ -82,33 +114,60 @@ function makeHome(cfg, THREE) {
     g.add(glass);
     glasses.push(glass);
   }
-  addWindow(0.75, 1.7, 0.8, 0.8);
-  addWindow(-0.9, 1.7, 0.7, 0.7);
-  addWindow(0.75, 0.7, 0.8, 0.8);
+  switch (look.variant) {
+    case "twostory":
+      addWindow(0.75, bodyH - 0.8, 0.8, 0.8);
+      addWindow(-0.9, bodyH - 0.8, 0.8, 0.8);
+      addWindow(0.75, 0.85, 0.8, 0.9);
+      break;
+    case "cottage":
+      addWindow(0.65, 1.3, 0.7, 0.7);
+      addWindow(-0.55, 1.35, 0.5, 0.5);
+      break;
+    case "bungalow":
+      addWindow(-1.7, 1.15, 0.85, 0.75);
+      addWindow(0.3, 1.15, 0.85, 0.75);
+      addWindow(1.7, 1.15, 0.85, 0.75);
+      break;
+    case "modern":
+      addWindow(0.7, 2.15, 2.0, 0.85);   // wide glazing bands
+      addWindow(0.7, 0.95, 2.0, 0.85);
+      break;
+    default:
+      addWindow(0.75, 1.7, 0.8, 0.8);
+      addWindow(-0.9, 1.7, 0.7, 0.7);
+      addWindow(0.75, 0.7, 0.8, 0.8);
+  }
 
-  // Chimney
-  const chimney = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 1.1, 0.42),
-    new THREE.MeshStandardMaterial({ color: 0xb8a585, roughness: 0.9 })
-  );
-  chimney.position.set(1.1, bodyH + 1.0, -0.7);
-  chimney.castShadow = true;
-  g.add(chimney);
+  // Chimney (older stock only)
+  if (look.chimney !== false && !flat) {
+    const chimney = new THREE.Mesh(
+      new THREE.BoxGeometry(0.42, 1.1, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0xb8a585, roughness: 0.9 })
+    );
+    chimney.position.set(bodyW / 2 - 1.0, bodyH + roofH * 0.55 + 0.35, -0.7);
+    chimney.castShadow = true;
+    g.add(chimney);
+  }
 
-  /* Solar panels — hidden until retrofit; scale in. Sits on the +Z roof slope. */
+  /* Solar panels — hidden until retrofit; scale in. Pitched roofs get panels on
+     the +Z slope; the modern flat roof gets tilted racks. */
   const solarGroup = new THREE.Group();
   solarGroup.visible = false;
-  const slope = Math.atan(1.5 / (bodyW / 2 + 0.16));
+  const panelMat = () => new THREE.MeshStandardMaterial({ color: 0x16243a, roughness: 0.22, metalness: 0.72, emissive: 0x1a3a5e, emissiveIntensity: 0.15 });
   for (let r = 0; r < 2; r++) {
     for (let c = 0; c < 3; c++) {
-      const panel = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 0.05, 0.62),
-        new THREE.MeshStandardMaterial({ color: 0x16243a, roughness: 0.22, metalness: 0.72, emissive: 0x1a3a5e, emissiveIntensity: 0.15 })
-      );
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.05, 0.62), panelMat());
       const ox = (c - 1) * 1.02;
-      const t = r === 0 ? 0.34 : 0.66;
-      panel.position.set(ox, bodyH + t * 1.5, (bodyD / 2 + 0.16) * (1 - t) + 0.04);
-      panel.rotation.x = -slope;
+      if (flat) {
+        panel.position.set(ox, bodyH + 0.34, r === 0 ? -0.85 : 0.55);
+        panel.rotation.x = -0.42;
+      } else {
+        const slope = Math.atan(roofH / (bodyW / 2 + 0.16));
+        const t = r === 0 ? 0.34 : 0.66;
+        panel.position.set(ox, bodyH + t * roofH, (bodyD / 2 + 0.16) * (1 - t) + 0.04);
+        panel.rotation.x = -slope;
+      }
       panel.scale.set(0, 0, 0);
       panel.castShadow = true;
       solarGroup.add(panel);
@@ -127,6 +186,34 @@ function makeHome(cfg, THREE) {
   heatPumpGroup.add(pump);
   g.add(heatPumpGroup);
 
+  /* Home battery — teal wall unit; appears when added in the Home Lab. */
+  const battGroup = new THREE.Group();
+  battGroup.visible = false;
+  const battUnit = new THREE.Mesh(
+    new THREE.BoxGeometry(0.52, 0.82, 0.22),
+    new THREE.MeshStandardMaterial({ color: 0x11302b, roughness: 0.35, metalness: 0.5, emissive: 0x2DE1C6, emissiveIntensity: 0.5 })
+  );
+  battUnit.position.set(-bodyW / 2 - 0.24, 0.56, 0.9);
+  battGroup.add(battUnit);
+  g.add(battGroup);
+
+  /* EV charge point — post with a pulsing tip; appears via the Home Lab. */
+  const evGroup = new THREE.Group();
+  evGroup.visible = false;
+  const evPost = new THREE.Mesh(
+    new THREE.BoxGeometry(0.26, 1.0, 0.2),
+    new THREE.MeshStandardMaterial({ color: 0x1b2b4a, roughness: 0.4, metalness: 0.5, emissive: 0x4D9EFF, emissiveIntensity: 0.25 })
+  );
+  evPost.position.set(1.8, 0.5, bodyD / 2 + 1.2);
+  evGroup.add(evPost);
+  const evTip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.1, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0x4D9EFF, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  evTip.position.set(1.8, 1.06, bodyD / 2 + 1.2);
+  evGroup.add(evTip);
+  g.add(evGroup);
+
   /* Insulation shell — glows on retrofit. */
   const insul = new THREE.Mesh(
     new THREE.BoxGeometry(bodyW + 0.16, bodyH + 0.16, bodyD + 0.16),
@@ -138,8 +225,9 @@ function makeHome(cfg, THREE) {
 
   /* Ground halo ring — coloured by BER band; the single clearest signal of a
      home's efficiency. Pulses subtly when a home is being "worked on". */
+  const haloR = Math.max(2.6, bodyW * 0.62);
   const halo = new THREE.Mesh(
-    new THREE.RingGeometry(2.6, 3.1, 40),
+    new THREE.RingGeometry(haloR, haloR + 0.5, 40),
     new THREE.MeshBasicMaterial({ color: berColor(cfg.ber), transparent: true, opacity: 0.5, side: THREE.DoubleSide })
   );
   halo.rotation.x = -Math.PI / 2;
@@ -167,14 +255,45 @@ function makeHome(cfg, THREE) {
   }
   g.add(heatGroup);
 
+  /* Data beams — violet motes streaming up off the roof while GreenPulse
+     ingests the home's data (the "AI is reading this house" visual). */
+  const dataGroup = new THREE.Group();
+  dataGroup.visible = false;
+  for (let i = 0; i < 4; i++) {
+    const d = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0xA78BFA, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    d.userData = { off: i / 4, wob: Math.random() * Math.PI * 2 };
+    dataGroup.add(d);
+  }
+  dataGroup.position.y = totalH;
+  g.add(dataGroup);
+
+  /* Upgrade burst — a one-shot firework of eco sparks when a device lands
+     (retrofit wave, Home Lab toggles). t >= 1.2 means idle. */
+  const burst = { t: 9, parts: [] };
+  for (let i = 0; i < 10; i++) {
+    const b = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 6, 6),
+      new THREE.MeshBasicMaterial({ color: 0x2DE1C6, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    const a = (i / 10) * Math.PI * 2;
+    b.userData = { dx: Math.cos(a) * (0.7 + Math.random() * 0.5), dz: Math.sin(a) * (0.7 + Math.random() * 0.5), dy: 0.6 + Math.random() * 0.9 };
+    b.position.y = totalH;
+    g.add(b);
+    burst.parts.push(b);
+  }
+
   // A little marker so the roof is a clean anchor for VPP links + HTML labels.
   const anchor = new THREE.Object3D();
-  anchor.position.set(0, bodyH + 1.7, 0);
+  anchor.position.set(0, totalH + 0.5, 0);
   g.add(anchor);
 
   return {
     group: g, anchor, halo, glasses, insul,
-    solarGroup, heatPumpGroup, heatGroup, heat, roof, chimney, bodyH,
+    solarGroup, heatPumpGroup, battGroup, evGroup, evTip, heatGroup, heat, roof, bodyH, totalH,
+    dataGroup, burst,
     // per-home animated state (lerped every frame)
     state: {
       heat: cfg.heatLoss0 ?? 0.5, heatT: cfg.heatLoss0 ?? 0.5,
@@ -182,6 +301,8 @@ function makeHome(cfg, THREE) {
       pump: 0, pumpT: 0,
       insul: 0, insulT: 0,
       glow: 0, glowT: 0,              // window warmth (retrofit / night)
+      batt: 0, battT: 0,              // home battery (Home Lab)
+      ev: 0, evT: 0,                  // EV charge point (Home Lab)
       berCol: new THREE.Color(berColor(cfg.ber)),
       berColT: new THREE.Color(berColor(cfg.ber)),
       produce: 0, produceT: 0,        // VPP: exporting to hub
@@ -350,6 +471,16 @@ export function buildCommunityScene(container, homesCfg) {
   groundGlow.position.y = 0.03;
   hubGroup.add(groundGlow);
 
+  // Ingest scan ring — expands from the hub across the street while the
+  // digital twin is being built (driven by the act's `scan` value).
+  const scanRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.96, 1.0, 64),
+    new THREE.MeshBasicMaterial({ color: 0xA78BFA, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  scanRing.rotation.x = -Math.PI / 2;
+  scanRing.position.y = 0.06;
+  hubGroup.add(scanRing);
+
   // Sparks orbiting the battery.
   const sparks = [];
   for (let i = 0; i < 8; i++) {
@@ -438,6 +569,72 @@ export function buildCommunityScene(container, homesCfg) {
   }
   scene.add(motes);
 
+  /* Star field — beyond the fog (fog: false) so the sky has depth. */
+  const starPos = [];
+  for (let i = 0; i < 380; i++) {
+    const a = Math.random() * Math.PI * 2, ph = 0.08 + Math.random() * 0.42;
+    const r = 105 + Math.random() * 40;
+    starPos.push(Math.cos(a) * Math.cos(ph) * r, Math.sin(ph) * r * 0.7 + 6, Math.sin(a) * Math.cos(ph) * r);
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPos, 3));
+  const starMat = new THREE.PointsMaterial({ color: 0xAFC4E8, size: 0.55, transparent: true, opacity: 0.75, depthWrite: false, fog: false });
+  scene.add(new THREE.Points(starGeo, starMat));
+
+  /* Slow drifting night clouds. */
+  const clouds = new THREE.Group();
+  for (let i = 0; i < 5; i++) {
+    const c = new THREE.Group();
+    const n = 3 + (i % 3);
+    for (let j = 0; j < n; j++) {
+      const s = new THREE.Mesh(
+        new THREE.SphereGeometry(1.7 + Math.random() * 1.5, 10, 10),
+        new THREE.MeshBasicMaterial({ color: 0x1c2745, transparent: true, opacity: 0.3, depthWrite: false })
+      );
+      s.position.set(j * 2.0 - n, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 1.6);
+      s.scale.y = 0.5;
+      c.add(s);
+    }
+    c.position.set((Math.random() - 0.5) * 80, 20 + Math.random() * 8, -18 - Math.random() * 32);
+    c.userData.sp = 0.35 + Math.random() * 0.5;
+    clouds.add(c);
+  }
+  scene.add(clouds);
+
+  /* Low-poly trees — a loose ring behind the homes + a few flanking the road. */
+  function makeTree(scale) {
+    const tr = new THREE.Group();
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.09, 0.15, 0.9, 6),
+      new THREE.MeshStandardMaterial({ color: 0x4a3b2c, roughness: 0.9 })
+    );
+    trunk.position.y = 0.45; trunk.castShadow = true; tr.add(trunk);
+    const c1 = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.85, 0),
+      new THREE.MeshStandardMaterial({ color: 0x1e4635, roughness: 0.85, flatShading: true })
+    );
+    c1.position.y = 1.3; c1.castShadow = true; tr.add(c1);
+    const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), c1.material.clone());
+    c2.material.color.setHex(0x2a5c45);
+    c2.position.y = 1.9; c2.castShadow = true; tr.add(c2);
+    tr.scale.setScalar(scale);
+    tr.userData = { canopy: [c1, c2], ph: Math.random() * Math.PI * 2 };
+    return tr;
+  }
+  const trees = [];
+  for (let i = 0; i < 14; i++) {
+    const ang = -Math.PI * 0.62 + (i / 13) * Math.PI * 1.24 + (Math.random() - 0.5) * 0.05;
+    const rr = 21.5 + Math.random() * 5.5;
+    const tr = makeTree(1.1 + Math.random() * 0.9);
+    tr.position.set(Math.sin(ang) * rr, 0, -Math.cos(ang) * rr);
+    scene.add(tr); trees.push(tr);
+  }
+  for (const [tx, tz] of [[-13, 10], [13.5, 9], [-9, 15]]) {
+    const tr = makeTree(1.2 + Math.random() * 0.5);
+    tr.position.set(tx, 0, tz);
+    scene.add(tr); trees.push(tr);
+  }
+
   /* --------------------------------------------------------------------------
      Camera preset tweening (copied approach from the single-home engine)
   -------------------------------------------------------------------------- */
@@ -463,6 +660,7 @@ export function buildCommunityScene(container, homesCfg) {
   let sellT = 0.0, sellV = 0.0;       // grid-selling intensity
   let chargeT = 0.15, chargeV = 0.15; // hub battery charge 0..1
   let heatMasterT = 1.0, heatMasterV = 1.0;
+  let scanT = 0.0, scanV = 0.0;       // ingest scan intensity (ring + data beams)
 
   function setSun(a01) {
     const a = Math.PI * 0.16 + a01 * Math.PI * 0.4;
@@ -519,6 +717,25 @@ export function buildCommunityScene(container, homesCfg) {
     sellV += (sellT - sellV) * Math.min(1, dt * 1.6);
     chargeV += (chargeT - chargeV) * Math.min(1, dt * 1.2);
     heatMasterV += (heatMasterT - heatMasterV) * Math.min(1, dt * 2);
+    scanV += (scanT - scanV) * Math.min(1, dt * 1.5);
+
+    // Ingest scan ring sweeping out from the hub
+    const sp01 = (t % 2.8) / 2.8;
+    scanRing.scale.setScalar(1 + sp01 * 26);
+    scanRing.material.opacity = (1 - sp01) * 0.5 * scanV;
+
+    // Sky life: twinkle, cloud drift, tree sway
+    starMat.opacity = 0.6 + Math.sin(t * 0.7) * 0.15;
+    clouds.children.forEach((c) => {
+      c.position.x += dt * c.userData.sp;
+      if (c.position.x > 55) c.position.x = -55;
+    });
+    trees.forEach((tr) => {
+      tr.userData.canopy.forEach((cn, ci) => {
+        cn.rotation.z = Math.sin(t * 0.9 + tr.userData.ph + ci) * 0.05;
+        cn.rotation.x = Math.cos(t * 0.7 + tr.userData.ph) * 0.035;
+      });
+    });
 
     // Hub visuals
     battery.material.emissiveIntensity = 0.3 + vppV * 0.5 + Math.sin(t * 2) * 0.05 * vppV;
@@ -549,6 +766,8 @@ export function buildCommunityScene(container, homesCfg) {
       s.pump   += (s.pumpT   - s.pump)   * Math.min(1, dt * 3);
       s.insul  += (s.insulT  - s.insul)  * Math.min(1, dt * 2.5);
       s.glow   += (s.glowT   - s.glow)   * Math.min(1, dt * 2.5);
+      s.batt   += (s.battT   - s.batt)   * Math.min(1, dt * 3);
+      s.ev     += (s.evT     - s.ev)     * Math.min(1, dt * 3);
       s.produce+= (s.produceT- s.produce)* Math.min(1, dt * 2);
       s.consume+= (s.consumeT- s.consume)* Math.min(1, dt * 2);
       s.highlight += (s.highlightT - s.highlight) * Math.min(1, dt * 4);
@@ -576,6 +795,34 @@ export function buildCommunityScene(container, homesCfg) {
 
       // Heat pump
       hm.heatPumpGroup.visible = s.pump > 0.05;
+
+      // Home battery + EV charge point (Home Lab devices)
+      hm.battGroup.visible = s.batt > 0.05;
+      hm.evGroup.visible = s.ev > 0.05;
+      if (hm.evGroup.visible) hm.evTip.material.opacity = (0.5 + Math.sin(t * 3.2) * 0.4) * s.ev;
+
+      // Data beams — the AI reading this home during ingest
+      hm.dataGroup.visible = scanV > 0.02;
+      if (hm.dataGroup.visible) {
+        hm.dataGroup.children.forEach((d) => {
+          const p = (t * 0.4 + d.userData.off) % 1;
+          d.position.set(Math.sin(t * 1.4 + d.userData.wob) * 0.25, p * 7, Math.cos(t * 1.2 + d.userData.wob) * 0.25);
+          d.material.opacity = Math.sin(p * Math.PI) * 0.85 * scanV;
+        });
+      }
+
+      // Upgrade burst (one-shot firework when a device lands)
+      if (hm.burst.t < 1.2) {
+        hm.burst.t += dt;
+        const k = Math.min(1, hm.burst.t / 1.1);
+        const e = 1 - (1 - k) * (1 - k);   // ease-out
+        hm.burst.parts.forEach((b) => {
+          b.position.set(b.userData.dx * e * 2.6, hm.totalH + b.userData.dy * e * 2.2 - 1.4 * k * k, b.userData.dz * e * 2.6);
+          b.material.opacity = (1 - k) * 0.95;
+        });
+      } else if (hm.burst.parts[0].material.opacity > 0) {
+        hm.burst.parts.forEach((b) => { b.material.opacity = 0; });
+      }
 
       // Insulation shell — glowing "sealed envelope" during the retrofit act
       hm.insul.visible = s.insul > 0.02;
@@ -639,6 +886,30 @@ export function buildCommunityScene(container, homesCfg) {
   const ro = new ResizeObserver(onResize);
   ro.observe(container);
 
+  /* Click-to-pick a home (ignores drags so orbiting never triggers a pick). */
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  let pickCb = null, downX = 0, downY = 0;
+  function onPointerDown(e) { downX = e.clientX; downY = e.clientY; }
+  function onPointerUp(e) {
+    if (!pickCb) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(homes.map((h) => h.group), true);
+    if (!hits.length) { pickCb(null); return; }
+    let o = hits[0].object;
+    while (o) {
+      const hm = homes.find((h) => h.group === o);
+      if (hm) { pickCb(hm.id); return; }
+      o = o.parent;
+    }
+    pickCb(null);
+  }
+  renderer.domElement.addEventListener("pointerdown", onPointerDown);
+  renderer.domElement.addEventListener("pointerup", onPointerUp);
+
   /* --------------------------------------------------------------------------
      Controller — the React layer drives the story through applyState().
   -------------------------------------------------------------------------- */
@@ -650,6 +921,29 @@ export function buildCommunityScene(container, homesCfg) {
     tweenCamera(name, speed = 1.4) {
       const p = CAM[name] || CAM.hero;
       camTarget.copy(p.pos); camLookTarget.copy(p.look); camLerp = speed;
+    },
+
+    /* Fly the camera in close on one home (the Home Lab shot). */
+    focusHome(id, speed = 1.5) {
+      const hm = homes.find((h) => h.id === id);
+      if (!hm) return;
+      const p = hm.group.position;
+      const dir = HUB.clone().sub(p); dir.y = 0; dir.normalize();
+      const side = new THREE.Vector3(-dir.z, 0, dir.x);
+      const pos = p.clone().add(dir.multiplyScalar(9.5)).add(side.multiplyScalar(3.4));
+      pos.y = 4.8;
+      camTarget.copy(pos);
+      camLookTarget.set(p.x, 2.1, p.z);
+      camLerp = speed;
+    },
+
+    /* Register the click-to-pick callback (id or null on background click). */
+    onPick(fn) { pickCb = fn; },
+
+    /* One-shot spark burst on a home (Home Lab device toggles). */
+    pulseHome(id) {
+      const hm = homes.find((h) => h.id === id);
+      if (hm) hm.burst.t = 0;
     },
     snapCamera(name) {
       const p = CAM[name] || CAM.hero;
@@ -674,17 +968,24 @@ export function buildCommunityScene(container, homesCfg) {
       if (st.sell !== undefined) sellT = st.sell;
       if (st.charge !== undefined) chargeT = st.charge;
       if (st.heatMaster !== undefined) heatMasterT = st.heatMaster;
+      if (st.scan !== undefined) scanT = st.scan;
       if (st.homes) {
         homes.forEach((hm, i) => {
           const cfg = st.homes[hm.id];
           if (!cfg) return;
           const apply = () => {
             const s = hm.state;
+            // Staggered upgrades (the retrofit wave) get a spark burst as they land.
+            if (stagger > 0 && ((cfg.solar > 0.5 && s.solarT < 0.5) || (cfg.pump > 0.5 && s.pumpT < 0.5))) {
+              hm.burst.t = 0;
+            }
             if (cfg.heat !== undefined) s.heatT = cfg.heat;
             if (cfg.solar !== undefined) s.solarT = cfg.solar;
             if (cfg.pump !== undefined) s.pumpT = cfg.pump;
             if (cfg.insul !== undefined) s.insulT = cfg.insul;
             if (cfg.glow !== undefined) s.glowT = cfg.glow;
+            if (cfg.batt !== undefined) s.battT = cfg.batt;
+            if (cfg.ev !== undefined) s.evT = cfg.ev;
             if (cfg.produce !== undefined) s.produceT = cfg.produce;
             if (cfg.consume !== undefined) s.consumeT = cfg.consume;
             if (cfg.highlight !== undefined) s.highlightT = cfg.highlight;
@@ -717,6 +1018,8 @@ export function buildCommunityScene(container, homesCfg) {
     dispose() {
       cancelAnimationFrame(raf);
       pendingTimers.forEach(clearTimeout);
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
       ro.disconnect();
       composer.dispose();
       renderer.dispose();
