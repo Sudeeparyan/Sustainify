@@ -175,7 +175,7 @@ const STATUS_META = {
 /* ============================================================================
    The dashboard overlay.
 ============================================================================ */
-export default function Dashboard({ onOpenLab }) {
+export default function Dashboard({ onOpenLab, onClose }) {
   const hod = useSimClock();
   const [sel, setSel] = useState("26");
 
@@ -221,7 +221,14 @@ export default function Dashboard({ onOpenLab }) {
             <div className="dash-title">Community Orchestrator — Camden Row</div>
             <div className="dash-sub">8 homes · 1 virtual power plant · every figure from deterministic calculators</div>
           </div>
-          <div className="dash-live"><span className="sim-ai-dot" /> LIVE · {clock}</div>
+          <div className="dash-headright">
+            <div className="dash-live"><span className="sim-ai-dot" /> LIVE · {clock}</div>
+            {onClose && (
+              <button className="sim-lab-close" onClick={onClose} title="Back to the story (Esc)">
+                <Ic.close style={{ width: 14, height: 14 }} />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* KPI row */}
@@ -345,7 +352,7 @@ export default function Dashboard({ onOpenLab }) {
           </div>
         )}
 
-        <div className="dash-foot">Conceptual prototype — deterministic demo data · GDPR: household detail visible only with consent</div>
+        <div className="dash-foot">Conceptual prototype — deterministic demo data · GDPR: household detail visible only with consent · Esc or D returns to the story</div>
       </div>
     </div>
   );

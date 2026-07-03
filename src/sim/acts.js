@@ -11,21 +11,21 @@
    door colours, and whether it has a chimney. The engine builds from this. */
 export const HOMES = [
   { id: "18", no: "18", tenure: "Owner-occupier",   role: "owner",  ber: "D2", berAfter: "B2", solarHost: true,  energyPoor: false, heatLoss0: 0.70, tintL: 0.02,
-    look: { variant: "twostory", roof: 0x39415c, door: 0x14B8A6, chimney: true } },
+    look: { variant: "twostory", wall: 0xc07a5b, trim: 0xf5efe0, roof: 0x39415c, door: 0x14B8A6, chimney: true, extras: ["dormer", "path", "hedge"] } },
   { id: "20", no: "20", tenure: "Private renter",   role: "renter", ber: "E1", berAfter: "C1", solarHost: false, energyPoor: true,  heatLoss0: 0.86, tintL: -0.03,
-    look: { variant: "cottage", roof: 0x4a3b30, door: 0xD97706, chimney: true } },
+    look: { variant: "cottage", wall: 0xefe6d3, trim: 0x5a4a38, roof: 0x4a3b30, door: 0xD97706, chimney: true, extras: ["shutters", "path", "bush"] } },
   { id: "22", no: "22", tenure: "Owner · battery host", role: "host", ber: "D1", berAfter: "A3", solarHost: true, energyPoor: false, heatLoss0: 0.64, tintL: 0.0,
-    look: { variant: "twostory", roof: 0x2f3a52, door: 0x8B5CF6, chimney: false } },
+    look: { variant: "twostory", wall: 0xa9bfa2, trim: 0xf2f2ea, roof: 0x2f3a52, door: 0x8B5CF6, chimney: false, extras: ["porch", "path", "hedge"] } },
   { id: "24", no: "24", tenure: "Owner-occupier",   role: "owner",  ber: "C2", berAfter: "B1", solarHost: false, energyPoor: false, heatLoss0: 0.44, tintL: 0.03,
-    look: { variant: "bungalow", roof: 0x3b4664, door: 0xE5604A, chimney: true } },
+    look: { variant: "bungalow", wall: 0xe6d5a0, trim: 0xfbf6ea, roof: 0x3b4664, door: 0xE5604A, chimney: true, extras: ["garage", "path", "bush"] } },
   { id: "26", no: "26", tenure: "Pensioner, owner", role: "poor",   ber: "F",  berAfter: "C2", solarHost: false, energyPoor: true,  heatLoss0: 0.96, tintL: -0.04,
-    look: { variant: "cottage", roof: 0x513f33, door: 0x8a97a0, chimney: true } },
+    look: { variant: "cottage", wall: 0xb7b1a2, trim: 0x6a6357, roof: 0x513f33, door: 0x8a97a0, chimney: true, extras: ["porch", "shutters", "path"] } },
   { id: "28", no: "28", tenure: "Council tenant",   role: "renter", ber: "D2", berAfter: "C1", solarHost: false, energyPoor: true,  heatLoss0: 0.76, tintL: -0.02,
-    look: { variant: "standard", roof: 0x35415e, door: 0x22C55E, chimney: true } },
+    look: { variant: "standard", wall: 0x9fb2c4, trim: 0xf0f3f6, roof: 0x35415e, door: 0x22C55E, chimney: true, extras: ["bay", "path", "hedge"] } },
   { id: "30", no: "30", tenure: "Owner-occupier",   role: "owner",  ber: "B3", berAfter: "A2", solarHost: true,  energyPoor: false, heatLoss0: 0.34, tintL: 0.02,
-    look: { variant: "modern", roof: 0x222b40, door: 0x0EA5E9, chimney: false } },
+    look: { variant: "modern", wall: 0xe9e7e1, trim: 0x2c3444, roof: 0x222b40, door: 0x0EA5E9, chimney: false, extras: ["slats", "canopy", "path"] } },
   { id: "32", no: "32", tenure: "Owner-occupier",   role: "owner",  ber: "D3", berAfter: "B2", solarHost: true,  energyPoor: false, heatLoss0: 0.60, tintL: 0.01,
-    look: { variant: "twostory", roof: 0x3a4258, door: 0xF59E0B, chimney: true } },
+    look: { variant: "twostory", wall: 0xd8a289, trim: 0xf7efe2, roof: 0x3a4258, door: 0xF59E0B, chimney: true, extras: ["bay", "path", "bush"] } },
 ];
 
 /* Producers export to the hub; consumers draw from it. Everyone else balances. */

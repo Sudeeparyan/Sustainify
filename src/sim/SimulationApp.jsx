@@ -8,9 +8,10 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import CommunityCanvas from "./CommunityCanvas.jsx";
 import { ACTS, HOMES, LAB_ACT_INDEX } from "./acts.js";
 import { berColor } from "./community3d.js";
-import { ActRail, NarrativeCard, HudStrip, PresenterBar, FlowLegend, IntroTitle } from "./SimOverlays.jsx";
+import { ActRail, NarrativeCard, HudStrip, PresenterBar, FlowLegend, IntroTitle, ViewTabs } from "./SimOverlays.jsx";
 import { HomeLabPanel } from "./HomeLab.jsx";
 import { AIEngineBar } from "./AISDG.jsx";
+import Dashboard from "./Dashboard.jsx";
 
 const AUTOPLAY_MS = 12000;
 const hex = (n) => "#" + n.toString(16).padStart(6, "0");
@@ -23,6 +24,7 @@ export default function SimulationApp() {
   const [autoplay, setAutoplay] = useState(false);
   const [orbit, setOrbit] = useState(false);
   const [labHome, setLabHome] = useState(null);   // home id → Home Lab open
+  const [view, setView] = useState("story");      // "story" | "dash" — the monitoring tab
 
   const total = ACTS.length;
   const current = ACTS[act];
@@ -30,9 +32,16 @@ export default function SimulationApp() {
   /* ---- Home Lab ---- */
   const openLab = useCallback((id) => {
     setAutoplay(false);
+    setView("story");
     setLabHome(id);
   }, []);
   const closeLab = useCallback(() => setLabHome(null), []);
+
+  /* ---- Dashboard tab (the §6 monitoring view) ---- */
+  const setViewSafe = useCallback((v) => {
+    if (v === "dash") setAutoplay(false);
+    setView(v);
+  }, []);
 
   /* ---- engine wiring ---- */
   const onReady = useCallback((ctrl) => {
@@ -70,6 +79,13 @@ export default function SimulationApp() {
     if (labHome) ctrlRef.current.focusHome(labHome, 1.5);
     else ctrlRef.current.applyState(current.state, 1.2);
   }, [labHome, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Dashboard tab: drift to a calm aerial shot behind the panel; restore on exit.
+  useEffect(() => {
+    if (!ready || !ctrlRef.current) return;
+    if (view === "dash") ctrlRef.current.tweenCamera("aerial", 0.8);
+    else if (!labHome) ctrlRef.current.applyState(current.state, 1.2);
+  }, [view, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The lab panel streams the simulated device state into the 3-D scene.
   const onLabState = useCallback((homeState) => {
@@ -109,6 +125,11 @@ export default function SimulationApp() {
   useEffect(() => {
     function onKey(e) {
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key.toLowerCase() === "d") { setViewSafe(view === "dash" ? "story" : "dash"); return; }
+      if (view === "dash") {           // dashboard open → only Esc acts on the tour
+        if (e.key === "Escape") setViewSafe("story");
+        return;
+      }
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
       else if (e.key === "Escape") closeLab();
@@ -119,7 +140,7 @@ export default function SimulationApp() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [next, prev, toggleOrbit, restart, go, total, closeLab]);
+  }, [next, prev, toggleOrbit, restart, go, total, closeLab, view, setViewSafe]);
 
   /* Per-home label info for the CURRENT act (BER band + flags). */
   const homeInfo = HOMES.map((h) => {
@@ -164,30 +185,42 @@ export default function SimulationApp() {
             Green<em>Pulse</em>
           </div>
 
-          <IntroTitle show={act === 0 && !labHome} onStart={startTour} onLab={gotoLab} />
-          {act !== 0 && <AIEngineBar act={current} />}
-          <ActRail acts={ACTS} current={act} onGo={go} />
+          <ViewTabs view={view} onView={setViewSafe} />
 
-          {labHomeCfg ? (
+          <IntroTitle show={act === 0 && !labHome && view === "story"} onStart={startTour} onLab={gotoLab} />
+          {act !== 0 && view === "story" && <AIEngineBar act={current} />}
+          {view === "story" && <ActRail acts={ACTS} current={act} onGo={go} />}
+
+          {view === "story" && (labHomeCfg ? (
             <div className="sim-card-host">
-              <HomeLabPanel home={labHomeCfg} onState={onLabState} onClose={closeLab} />
+              <HomeLabPanel
+                home={labHomeCfg} onState={onLabState} onClose={closeLab}
+                onPulse={() => ctrlRef.current?.pulseHome(labHome)}
+              />
             </div>
           ) : (
             act !== 0 && (
               <div className="sim-card-host"><NarrativeCard act={current} index={act} total={total} /></div>
             )
-          )}
+          ))}
 
-          {!labHome && <HudStrip act={current} />}
-          <FlowLegend show={current.id === "vpp" && !labHome} />
+          {view === "story" && !labHome && <HudStrip act={current} />}
+          <FlowLegend show={view === "story" && current.id === "vpp" && !labHome} />
         </>
       )}
 
-      <PresenterBar
-        index={act} total={total} autoplay={autoplay} orbit={orbit}
-        onPrev={prev} onNext={next} onToggleAuto={() => setAutoplay((v) => !v)}
-        onToggleOrbit={toggleOrbit} onRestart={restart} onLab={gotoLab}
-      />
+      {view === "story" && (
+        <PresenterBar
+          index={act} total={total} autoplay={autoplay} orbit={orbit}
+          onPrev={prev} onNext={next} onToggleAuto={() => setAutoplay((v) => !v)}
+          onToggleOrbit={toggleOrbit} onRestart={restart} onLab={gotoLab}
+          onDash={() => setViewSafe("dash")}
+        />
+      )}
+
+      {view === "dash" && !orbit && (
+        <Dashboard onOpenLab={openLab} onClose={() => setViewSafe("story")} />
+      )}
     </div>
   );
 }

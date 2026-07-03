@@ -52,13 +52,18 @@ function makeHome(cfg, THREE) {
   const flat = roofH === 0;
   const totalH = bodyH + (flat ? 0.3 : roofH);
 
-  // Warm render body; slightly varied wall tint per home for life.
-  const wallTint = new THREE.Color(0xe9ddc4).offsetHSL(0, cfg.tintS ?? 0, cfg.tintL ?? 0);
+  // Each home gets its own facade colour (look.wall) + subtle per-home tint,
+  // so the row reads as a real, lived-in street — no two houses alike.
+  const wallTint = new THREE.Color(look.wall ?? 0xe9ddc4).offsetHSL(0, cfg.tintS ?? 0, cfg.tintL ?? 0);
   const wallMat = new THREE.MeshStandardMaterial({ color: wallTint, roughness: 0.85, metalness: 0.02 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyD), wallMat);
   body.position.y = bodyH / 2;
   body.castShadow = true; body.receiveShadow = true;
   g.add(body);
+
+  const extras = look.extras || [];
+  const has = (k) => extras.includes(k);
+  const trimMat = new THREE.MeshStandardMaterial({ color: look.trim ?? 0xfaf4e3, roughness: 0.65 });
 
   const roofMat = new THREE.MeshStandardMaterial({ color: look.roof ?? 0x333d54, roughness: 0.72, metalness: 0.05 });
   let roof;
@@ -94,25 +99,41 @@ function makeHome(cfg, THREE) {
 
   // Door (front, +Z) — position varies by variant so façades differ.
   const doorX = { standard: -0.9, twostory: -0.9, cottage: -0.75, bungalow: -0.7, modern: -1.55 }[look.variant] ?? -0.9;
+  const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.82, 1.38, 0.05), trimMat);
+  doorFrame.position.set(doorX, 0.69, bodyD / 2 + 0.02);
+  g.add(doorFrame);
   const doorMat = new THREE.MeshStandardMaterial({ color: look.door ?? 0x14B8A6, roughness: 0.5, metalness: 0.2, emissive: 0x0a3a2a, emissiveIntensity: 0.2 });
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.24, 0.06), doorMat);
   door.position.set(doorX, 0.62, bodyD / 2 + 0.04);
   g.add(door);
+  const step = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.09, 0.5), new THREE.MeshStandardMaterial({ color: 0x8f96a8, roughness: 0.9 }));
+  step.position.set(doorX, 0.045, bodyD / 2 + 0.28);
+  step.receiveShadow = true;
+  g.add(step);
 
   // Windows (front) — glass we can light up on retrofit / at night.
+  // Frames take the home's trim colour; cottages get painted shutters.
   const winMat = new THREE.MeshStandardMaterial({ color: 0x4D9EFF, roughness: 0.15, metalness: 0.4, emissive: 0xffe9a8, emissiveIntensity: 0.0 });
+  const shutterMat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(look.door ?? 0x14B8A6).offsetHSL(0, -0.12, -0.08),
+    roughness: 0.75,
+  });
   const glasses = [];
   function addWindow(x, y, ww, wh) {
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(ww + 0.14, wh + 0.14, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0xfaf4e3, roughness: 0.6 })
-    );
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(ww + 0.14, wh + 0.14, 0.08), trimMat);
     frame.position.set(x, y, bodyD / 2 + 0.01);
     g.add(frame);
     const glass = new THREE.Mesh(new THREE.BoxGeometry(ww, wh, 0.04), winMat.clone());
     glass.position.set(x, y, bodyD / 2 + 0.06);
     g.add(glass);
     glasses.push(glass);
+    if (has("shutters")) {
+      for (const sx of [-1, 1]) {
+        const sh = new THREE.Mesh(new THREE.BoxGeometry(0.2, wh + 0.08, 0.05), shutterMat);
+        sh.position.set(x + sx * (ww / 2 + 0.21), y, bodyD / 2 + 0.03);
+        g.add(sh);
+      }
+    }
   }
   switch (look.variant) {
     case "twostory":
@@ -150,6 +171,143 @@ function makeHome(cfg, THREE) {
     g.add(chimney);
   }
 
+  /* ---- architectural extras (look.extras) — every home its own character --- */
+  if (has("dormer") && !flat) {
+    // Dormer poking through the front roof slope, with its own lit window.
+    const dz = (bodyD / 2 + 0.16) * (1 - 0.34);
+    const dormer = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.95), wallMat);
+    dormer.position.set(0.95, bodyH + roofH * 0.34, dz - 0.18);
+    dormer.castShadow = true;
+    g.add(dormer);
+    const dCap = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 1.05), roofMat.clone());
+    dCap.position.set(0.95, bodyH + roofH * 0.34 + 0.4, dz - 0.18);
+    g.add(dCap);
+    const dGlass = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.04), winMat.clone());
+    dGlass.position.set(0.95, bodyH + roofH * 0.34 + 0.02, dz + 0.31);
+    g.add(dGlass);
+    glasses.push(dGlass);
+  }
+  if (has("porch")) {
+    // Covered entrance: two posts + a little roof over the door.
+    for (const px of [-0.62, 0.62]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.42, 0.09), trimMat);
+      post.position.set(doorX + px, 0.71, bodyD / 2 + 0.78);
+      post.castShadow = true;
+      g.add(post);
+    }
+    const pRoof = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.09, 1.1), roofMat.clone());
+    pRoof.position.set(doorX, 1.48, bodyD / 2 + 0.5);
+    pRoof.rotation.x = 0.12;
+    pRoof.castShadow = true;
+    g.add(pRoof);
+  }
+  if (has("bay")) {
+    // Ground-floor bay window with a trim cap.
+    const bay = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.12, 0.55), wallMat);
+    bay.position.set(0.75, 0.58, bodyD / 2 + 0.26);
+    bay.castShadow = true;
+    g.add(bay);
+    const bayCap = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 0.68), trimMat);
+    bayCap.position.set(0.75, 1.18, bodyD / 2 + 0.28);
+    g.add(bayCap);
+    const bayGlass = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.72, 0.04), winMat.clone());
+    bayGlass.position.set(0.75, 0.62, bodyD / 2 + 0.56);
+    g.add(bayGlass);
+    glasses.push(bayGlass);
+  }
+  if (has("garage")) {
+    // Attached single garage with a metal door (tucked in so it never
+    // clips the neighbouring home on the arc).
+    const gar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.7, 3.0), wallMat);
+    gar.position.set(bodyW / 2 + 0.92, 0.85, -0.2);
+    gar.castShadow = true; gar.receiveShadow = true;
+    g.add(gar);
+    const garLip = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.12, 3.2), roofMat.clone());
+    garLip.position.set(bodyW / 2 + 0.92, 1.76, -0.2);
+    garLip.castShadow = true;
+    g.add(garLip);
+    const garDoor = new THREE.Mesh(
+      new THREE.BoxGeometry(1.5, 1.16, 0.07),
+      new THREE.MeshStandardMaterial({ color: 0x9aa4b2, roughness: 0.5, metalness: 0.45 })
+    );
+    garDoor.position.set(bodyW / 2 + 0.92, 0.62, 1.32);
+    g.add(garDoor);
+  }
+  if (has("slats")) {
+    // Modern: dark accent panel with light vertical slats on the far corner.
+    const panel = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, bodyH - 0.2, 0.06),
+      new THREE.MeshStandardMaterial({ color: look.trim ?? 0x2c3444, roughness: 0.6 })
+    );
+    panel.position.set(bodyW / 2 - 0.42, bodyH / 2, bodyD / 2 + 0.03);
+    g.add(panel);
+    for (let si = 0; si < 3; si++) {
+      const slat = new THREE.Mesh(
+        new THREE.BoxGeometry(0.05, bodyH - 0.3, 0.05),
+        new THREE.MeshStandardMaterial({ color: 0xc9a26b, roughness: 0.7 })
+      );
+      slat.position.set(bodyW / 2 - 0.58 + si * 0.16, bodyH / 2, bodyD / 2 + 0.07);
+      g.add(slat);
+    }
+  }
+  if (has("canopy")) {
+    // Cantilevered entrance canopy (modern).
+    const can = new THREE.Mesh(
+      new THREE.BoxGeometry(1.25, 0.07, 0.95),
+      new THREE.MeshStandardMaterial({ color: look.trim ?? 0x2c3444, roughness: 0.55, metalness: 0.2 })
+    );
+    can.position.set(doorX, 1.62, bodyD / 2 + 0.42);
+    can.castShadow = true;
+    g.add(can);
+  }
+
+  /* ---- front garden: grass, path to the door, hedge / bushes -------------- */
+  const lawn = new THREE.Mesh(
+    new THREE.CircleGeometry(Math.max(3.4, bodyW * 0.78), 36),
+    new THREE.MeshStandardMaterial({ color: 0x11282b, roughness: 1 })
+  );
+  lawn.rotation.x = -Math.PI / 2;
+  lawn.position.set(0, 0.008, 0.6);
+  lawn.receiveShadow = true;
+  g.add(lawn);
+  if (has("path")) {
+    const path = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 0.02, 2.6),
+      new THREE.MeshStandardMaterial({ color: 0x39425f, roughness: 0.95 })
+    );
+    path.position.set(doorX, 0.014, bodyD / 2 + 1.32);
+    path.receiveShadow = true;
+    g.add(path);
+  }
+  if (has("hedge")) {
+    const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x1d4a36, roughness: 0.9 });
+    const zH = bodyD / 2 + 2.5;
+    const edges = [
+      { x0: -bodyW / 2 - 0.3, x1: doorX - 0.65 },
+      { x0: doorX + 0.65, x1: bodyW / 2 + 0.3 },
+    ];
+    for (const e of edges) {
+      const wSeg = e.x1 - e.x0;
+      if (wSeg < 0.4) continue;
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(wSeg, 0.42, 0.38), hedgeMat);
+      seg.position.set((e.x0 + e.x1) / 2, 0.21, zH);
+      seg.castShadow = true;
+      g.add(seg);
+    }
+  }
+  if (has("bush")) {
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x265a41, roughness: 0.85, flatShading: true });
+    const b1 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.36, 0), bushMat);
+    b1.position.set(bodyW / 2 - 0.35, 0.28, bodyD / 2 + 0.95);
+    b1.castShadow = true;
+    g.add(b1);
+    const b2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 0), bushMat.clone());
+    b2.material.color.setHex(0x1e4635);
+    b2.position.set(-bodyW / 2 + 0.45, 0.2, bodyD / 2 + 1.5);
+    b2.castShadow = true;
+    g.add(b2);
+  }
+
   /* Solar panels — hidden until retrofit; scale in. Pitched roofs get panels on
      the +Z slope; the modern flat roof gets tilted racks. */
   const solarGroup = new THREE.Group();
@@ -182,7 +340,8 @@ function makeHome(cfg, THREE) {
     new THREE.BoxGeometry(0.8, 0.55, 0.42),
     new THREE.MeshStandardMaterial({ color: 0xd8d8d8, roughness: 0.4, metalness: 0.6 })
   );
-  pump.position.set(bodyW / 2 + 0.3, 0.4, 0.9);
+  // Garage homes keep the pump on the free wall so it never clips the garage.
+  pump.position.set(has("garage") ? -(bodyW / 2 + 0.3) : bodyW / 2 + 0.3, 0.4, 0.9);
   heatPumpGroup.add(pump);
   g.add(heatPumpGroup);
 
@@ -193,7 +352,7 @@ function makeHome(cfg, THREE) {
     new THREE.BoxGeometry(0.52, 0.82, 0.22),
     new THREE.MeshStandardMaterial({ color: 0x11302b, roughness: 0.35, metalness: 0.5, emissive: 0x2DE1C6, emissiveIntensity: 0.5 })
   );
-  battUnit.position.set(-bodyW / 2 - 0.24, 0.56, 0.9);
+  battUnit.position.set(-bodyW / 2 - 0.24, 0.56, has("garage") ? 1.7 : 0.9);
   battGroup.add(battUnit);
   g.add(battGroup);
 

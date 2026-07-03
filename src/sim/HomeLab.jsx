@@ -179,6 +179,17 @@ export function HomeLabPanel({ home, onState, onClose, onPulse }) {
 
   const sim = useMemo(() => computeSim(home, tg), [home, tg]);
 
+  /* What flipping each device would do to yearly savings, RIGHT NOW, given
+     everything else already toggled — the "AI ran the maths for you" chips. */
+  const deltas = useMemo(() => {
+    const out = {};
+    for (const d of DEVICES) {
+      const alt = computeSim(home, { ...tg, [d.id]: !tg[d.id] });
+      out[d.id] = alt.savings - sim.savings;
+    }
+    return out;
+  }, [home, tg, sim.savings]);
+
   // Push the simulated device state into the 3-D scene.
   useEffect(() => { onState(sim.engineState); }, [sim, onState]);
 
@@ -238,15 +249,34 @@ export function HomeLabPanel({ home, onState, onClose, onPulse }) {
       </h2>
       <div className="sim-lab-tenure">{home.tenure}{home.energyPoor ? " · ⚠ energy-poor" : ""}</div>
 
+      {/* BER band scale — the marker walks from the current band to the target */}
+      <div className="sim-ber-scale" title="Building Energy Rating — A best, G worst">
+        {BANDS.split("").map((b) => {
+          const cur = b === sim.band;
+          const tgt = sim.gain > 0 && b === sim.bandAfter;
+          return (
+            <span key={b}
+              className={"sim-ber-cell" + (cur ? " cur" : "") + (tgt ? " tgt" : "")}
+              style={{ background: hex(berColor(b)) }}>
+              {b}
+            </span>
+          );
+        })}
+      </div>
+
       <div className="sim-lab-devices">
         {DEVICES.map((d) => {
           const I = Ic[d.icon];
           const on = !!tg[d.id];
+          const dv = deltas[d.id];
           return (
             <button key={d.id} className={"sim-dev" + (on ? " on" : "")} onClick={() => toggle(d.id)} disabled={busy}>
               <I style={{ width: 16, height: 16 }} />
               <span className="sim-dev-name">{d.name}</span>
               <span className="sim-dev-sub">{d.sub}</span>
+              <span className={"sim-dev-delta" + (on ? " added" : dv >= 1 ? " gain" : dv <= -1 ? " cost" : "")}>
+                {on ? "✓ installed" : dv >= 1 ? `+${fmt(dv)}/yr` : dv <= -1 ? `−${fmt(-dv)}/yr` : "no change"}
+              </span>
             </button>
           );
         })}
